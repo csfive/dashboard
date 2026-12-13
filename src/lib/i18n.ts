@@ -93,6 +93,12 @@ export function getMessages(locale: Locale) {
       last30d: (c: number, p: number) => `Last 30d · Courses ${c} · Projects ${p}`,
       less: "Less",
       more: "More",
+      syncedTip: (iso: string) => {
+        const d = new Date(iso);
+        return Number.isNaN(d.getTime())
+          ? `Synced ${iso}`
+          : `Synced ${d.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`;
+      },
       monthLabel: (monthIdx: number) => EN_MONTHS[monthIdx] || "",
       commitTip: (d: string, n: number) => `${d} · ${n} ${n === 1 ? "commit" : "commits"}`,
       progressAria: (title: string, done: number, total: number) =>
@@ -165,6 +171,12 @@ export function getMessages(locale: Locale) {
     last30d: (c: number, p: number) => `近 30 天 · 课程 ${c} · 项目 ${p}`,
     less: "少",
     more: "多",
+    syncedTip: (iso: string) => {
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime())
+        ? `同步于 ${iso}`
+        : `同步于 ${d.toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" })}`;
+    },
     monthLabel: (monthIdx: number) => `${monthIdx + 1}月`,
     commitTip: (d: string, n: number) => `${d} · ${n} 次提交`,
     progressAria: (title: string, done: number, total: number) =>

@@ -163,13 +163,32 @@ export default function App() {
   const [commitsData, setCommitsData] = useState<CommitsPayload | null>(null);
   const [coursesData, setCoursesData] = useState<CoursesPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [theme, setTheme] = useState<"dark" | "light">(() =>
-    typeof window !== "undefined" &&
-    window.matchMedia &&
-    window.matchMedia("(prefers-color-scheme: light)").matches
-      ? "light"
-      : "dark",
-  );
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = window.localStorage.getItem("csfive-theme");
+        if (saved === "dark" || saved === "light") return saved;
+      } catch {
+        // ignore storage errors
+      }
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+        return "light";
+      }
+    }
+    return "dark";
+  });
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      try {
+        window.localStorage.setItem("csfive-theme", next);
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
   const [selectedRepo, setSelectedRepo] = useState<string | null>(null);
   const [rhythmScope, setRhythmScope] = useState<"all" | "course">("all");
 
@@ -308,7 +327,7 @@ export default function App() {
           <button
             className="icon-btn"
             data-kubai-trigger
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            onClick={toggleTheme}
             aria-label={t.themeAria}
             title={t.themeTitle}
           >
@@ -601,7 +620,9 @@ export default function App() {
         </div>
 
         <div className="foot-right">
-          <span className="mono">{model.syncedDay}</span>
+          <span className="mono" title={t.syncedTip(commitsData.synced_at)}>
+            {model.syncedDay}
+          </span>
           <a
             className="ext-link"
             href={`https://github.com/${commitsData.owner}`}
