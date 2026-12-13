@@ -1,16 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
-import Activity from "kubai-icons-react/icons/activity";
-import BookStack from "kubai-icons-react/icons/book-stack";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import Code from "kubai-icons-react/icons/code";
 import Cpu from "kubai-icons-react/icons/cpu";
-import Flag from "kubai-icons-react/icons/flag";
-import Flame from "kubai-icons-react/icons/flame";
 import Folder from "kubai-icons-react/icons/folder";
 import Gamepad from "kubai-icons-react/icons/gamepad";
-import GitCommit from "kubai-icons-react/icons/git-commit";
-import GraduationCap from "kubai-icons-react/icons/graduation-cap";
+import Languages from "kubai-icons-react/line/icons/languages";
 import Moon from "kubai-icons-react/icons/moon";
-import Notebook from "kubai-icons-react/icons/notebook";
 import Sun from "kubai-icons-react/icons/sun";
 import Terminal from "kubai-icons-react/icons/terminal";
 import ArrowUpRight from "kubai-icons-react/line/icons/arrow-up-right";
@@ -19,21 +13,14 @@ import {
   day,
   dayToUtcMs,
   diffDays,
-  formatDaysAgo,
-  itemStateLabel,
   loadCommits,
   loadCourses,
   longestStreak,
-  statusLabel,
 } from "./lib/data";
 import type { CommitsPayload, Course, CourseItem, CoursesPayload } from "./lib/data";
+import { detectLocale, getMessages, localizeRepo } from "./lib/i18n";
 
 const HEAT_WEEKS = 26;
-const MSG_PREFIX_RE = /^(docs|chore|feat|fix|refactor|style|build|test|ci)(\([^)]*\))?:\s*/i;
-
-function cleanCommitMsg(msg: string): string {
-  return msg.replace(MSG_PREFIX_RE, "").trim() || msg;
-}
 
 function segmentState(item: CourseItem, current: CourseItem | null, courseStatus: Course["status"]) {
   if (item.state === "✅") return "done";
@@ -52,7 +39,7 @@ function segmentState(item: CourseItem, current: CourseItem | null, courseStatus
 
 function BrandLogo() {
   return (
-    <svg className="brand-logo" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true">
+    <svg className="brand-logo" viewBox="8 8 48 48" width="15" height="15" aria-hidden="true">
       <path fill="currentColor" d="M26 8A30 30 0 0 1 56 38H26ZM21 16V38H8Z" />
       <path fill="currentColor" d="M8 44H56L46 56H18Z" />
     </svg>
@@ -74,7 +61,7 @@ function CourseIcon({ repo, status }: { repo: string; status: Course["status"] }
       : status === "done"
         ? "var(--green)"
         : "var(--muted)";
-  const props = { size: 20, color, trigger: "parent" as const };
+  const props = { size: 19, color, trigger: "parent" as const };
   switch (repo) {
     case "CS50x":
       return <Cpu {...props} />;
@@ -89,28 +76,28 @@ function CourseIcon({ repo, status }: { repo: string; status: Course["status"] }
   }
 }
 
-function ProjectIcon({ repo }: { repo: string }) {
-  const props = { size: 15, color: "var(--muted)", trigger: "parent" as const };
-  if (repo === "composing-programs-zh") return <BookStack {...props} />;
-  return <Notebook {...props} />;
-}
-
 function HeatGrid({
   days,
   startMs,
   maxDay,
+  ariaLabel,
+  monthLabel,
+  commitTip,
 }: {
   days: Record<string, number>;
   startMs: number;
   maxDay: string;
+  ariaLabel: string;
+  monthLabel: (monthIdx: number) => string;
+  commitTip: (dayStr: string, n: number) => string;
 }) {
-  const cols: { monthLabel: string; cells: ({ key: string; n: number } | null)[] }[] = [];
+  const cols: { month: string; cells: ({ key: string; n: number } | null)[] }[] = [];
   let prevMonth = -1;
 
   for (let col = 0; col < HEAT_WEEKS; col++) {
     const colStart = new Date(startMs + col * 7 * 86400000);
     const m = colStart.getUTCMonth();
-    const monthLabel = m !== prevMonth ? `${m + 1}月` : "";
+    const label = m !== prevMonth ? monthLabel(m) : "";
     prevMonth = m;
 
     const cells: ({ key: string; n: number } | null)[] = [];
@@ -119,14 +106,14 @@ function HeatGrid({
       const key = dt.toISOString().slice(0, 10);
       cells.push(key > maxDay ? null : { key, n: days[key] || 0 });
     }
-    cols.push({ monthLabel, cells });
+    cols.push({ month: label, cells });
   }
 
   return (
-    <div className="heat-wrap" role="img" aria-label="近半年学习提交热力图">
+    <div className="heat-wrap" role="img" aria-label={ariaLabel}>
       <div className="heat-months">
         {cols.map((c, i) => (
-          <span key={i}>{c.monthLabel}</span>
+          <span key={i}>{c.month}</span>
         ))}
       </div>
       <div className="heat-cols">
@@ -140,7 +127,7 @@ function HeatGrid({
                 <i
                   key={ri}
                   className={"hcell" + (lv ? " l" + lv : "")}
-                  title={`${cell.key} · ${cell.n} 次提交`}
+                  title={commitTip(cell.key, cell.n)}
                 />
               );
             })}
@@ -152,6 +139,27 @@ function HeatGrid({
 }
 
 export default function App() {
+  const [locale, setLocale] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = window.localStorage.getItem("csfive-locale");
+      if (saved === "zh" || saved === "en") return saved;
+    }
+    return detectLocale();
+  });
+  const t = useMemo(() => getMessages(locale), [locale]);
+
+  const toggleLocale = () => {
+    setLocale((prev) => {
+      const next = prev === "zh" ? "en" : "zh";
+      try {
+        window.localStorage.setItem("csfive-locale", next);
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
   const [commitsData, setCommitsData] = useState<CommitsPayload | null>(null);
   const [coursesData, setCoursesData] = useState<CoursesPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -160,12 +168,15 @@ export default function App() {
     window.matchMedia &&
     window.matchMedia("(prefers-color-scheme: light)").matches
       ? "light"
-      : "dark"
+      : "dark",
   );
   const [selectedRepo, setSelectedRepo] = useState<string | null>(null);
   const [rhythmScope, setRhythmScope] = useState<"all" | "course">("all");
-  const [logMode, setLogMode] = useState<"milestone" | "all">("milestone");
-  const [showAllLogs, setShowAllLogs] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.lang = t.htmlLang;
+    document.title = t.pageTitle;
+  }, [t]);
 
   useEffect(() => {
     Promise.all([loadCommits(), loadCourses()])
@@ -228,7 +239,6 @@ export default function App() {
       .filter((c) => c.group === "course")
       .sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
     const projects = allEntries.filter((c) => c.group === "project");
-    const repoTitles = new Map(allEntries.map((c) => [c.repo, c.title]));
 
     const totalDone = courses.reduce((sum, c) => sum + c.done, 0);
     const totalLessons = courses.reduce((sum, c) => sum + c.total, 0);
@@ -238,7 +248,6 @@ export default function App() {
       commits,
       courses,
       projects,
-      repoTitles,
       repoCount,
       repoLast,
       syncedDay,
@@ -254,8 +263,8 @@ export default function App() {
     };
   }, [commitsData, coursesData]);
 
-  if (error) return <div className="shell muted-note">{error}</div>;
-  if (!model || !commitsData) return <div className="shell muted-note">加载中…</div>;
+  if (error) return <div className="page state-msg">{error}</div>;
+  if (!model || !commitsData) return <div className="page state-msg">{t.loading}</div>;
 
   const selectedCourse = selectedRepo
     ? model.courses.find((c) => c.repo === selectedRepo) ?? null
@@ -273,47 +282,35 @@ export default function App() {
     rhythmDays[d] = (rhythmDays[d] || 0) + 1;
   }
 
-  const scopedCommits = selectedRepo
-    ? model.commits.filter((c) => c.repo === selectedRepo)
-    : model.commits;
-  const visibleLogs =
-    logMode === "milestone" ? scopedCommits.filter((c) => c.is_milestone) : scopedCommits;
-  const logSlice = showAllLogs ? visibleLogs.slice(0, 20) : visibleLogs.slice(0, 6);
-
   const toggleCourse = (repo: string) => {
     setSelectedRepo((prev) => (prev === repo ? null : repo));
-    setShowAllLogs(false);
   };
 
   return (
-    <div className="shell">
-      {/* Minimal Header */}
+    <div className="page">
+      {/* Header */}
       <header className="topbar">
         <div className="brand">
           <BrandLogo />
-          <strong>CS Five</strong>
-          <span>自学看板</span>
+          <strong>{t.brandMain}</strong>
+          <span>{t.brandSub}</span>
         </div>
-
-        <div className="top-summary">
-          <span className="summary-item">
-            <GraduationCap size={16} color="var(--green)" trigger="none" />
-            <b>
-              {model.totalDone}/{model.totalLessons}
-            </b>{" "}
-            章节 · {model.completionPct}%
-          </span>
-          <span className="sep" aria-hidden="true" />
-          <span className="summary-item">
-            <Flame size={15} color="var(--amber)" trigger="none" />
-            连续 <b>{model.streak}</b> 天
-          </span>
+        <div className="top-actions">
           <button
-            className="theme-btn"
+            className="icon-btn"
+            data-kubai-trigger
+            onClick={toggleLocale}
+            aria-label={locale === "zh" ? "Switch to English" : "切换到中文"}
+            title={locale === "zh" ? "Switch to English" : "切换到中文"}
+          >
+            <Languages size={16} strokeWidth={1.8} color="currentColor" trigger="parent" />
+          </button>
+          <button
+            className="icon-btn"
             data-kubai-trigger
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            aria-label="切换浅色或深色主题"
-            title="切换主题"
+            aria-label={t.themeAria}
+            title={t.themeTitle}
           >
             {theme === "dark" ? (
               <Sun size={16} color="var(--ink)" trigger="parent" />
@@ -324,214 +321,221 @@ export default function App() {
         </div>
       </header>
 
-      {/* Primary Focal Point: 2x2 Course Grid */}
-      <section aria-label="在学课程">
-        <div className="course-grid">
+      {/* Hero Focal Point */}
+      <section className="hero" aria-label={t.overviewAria}>
+        <div className="hero-main">
+          <div className="hero-figure">
+            <span>{model.completionPct}</span>
+            <small>%</small>
+          </div>
+          <div className="hero-meta">
+            <div>
+              <b className="mono">
+                {model.totalDone}/{model.totalLessons}
+              </b>
+              <span>{t.lessons}</span>
+            </div>
+            <i className="vsep" aria-hidden="true" />
+            <div>
+              <b className="mono">{model.streak}</b>
+              <span>{t.streakDays}</span>
+            </div>
+            <i className="vsep" aria-hidden="true" />
+            <div>
+              <b className="mono">{model.bestStreak}</b>
+              <span>{t.bestDays}</span>
+            </div>
+          </div>
+        </div>
+        <div className="hero-rule" aria-hidden="true">
+          <span style={{ width: `${model.completionPct}%` }} />
+        </div>
+      </section>
+
+      {/* Core: Architectural Course List */}
+      <section className="courses-sec" aria-label={t.coursesAria}>
+        <div className="course-list">
           {model.courses.map((course) => {
-            const active = selectedRepo === course.repo;
+            const loc = localizeRepo(locale, course.repo, course.title, course.subtitle);
+            const open = selectedRepo === course.repo;
             const visibleItems = (course.items || []).filter((i) => i.state !== "⏭️");
             const cur = course.current;
-            const nextLabel =
+            const nextText =
               course.status === "done"
-                ? "全部章节已完成"
+                ? t.allDone
                 : cur
                   ? `${
                       course.status === "paused"
-                        ? "暂停于"
+                        ? t.pausedAt
                         : cur.state === "🚧"
-                          ? "进行中"
-                          : "下一节"
+                          ? t.workingOn
+                          : t.nextUp
                     } · ${cur.label}`
-                  : statusLabel(course.status);
+                  : t.courseStatus(course.status);
 
             return (
-              <div
-                key={course.repo}
-                data-kubai-trigger
-                className={
-                  "course-card" +
-                  ` st-${course.status}` +
-                  (active ? " selected" : "") +
-                  (selectedRepo && !active ? " dimmed" : "")
-                }
-                role="button"
-                tabIndex={0}
-                aria-expanded={active}
-                onClick={() => toggleCourse(course.repo)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    toggleCourse(course.repo);
+              <Fragment key={course.repo}>
+                <div
+                  data-kubai-trigger
+                  className={
+                    "course-row" +
+                    (open ? " open" : "") +
+                    (selectedRepo && !open ? " dimmed" : "")
                   }
-                }}
-              >
-                <div className="cc-top">
-                  <div className="cc-title-wrap">
+                  role="button"
+                  tabIndex={0}
+                  aria-expanded={open}
+                  onClick={() => toggleCourse(course.repo)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      toggleCourse(course.repo);
+                    }
+                  }}
+                >
+                  <div className="cr-id">
                     <CourseIcon repo={course.repo} status={course.status} />
-                    <h2>{course.title}</h2>
-                    <span className={"badge st-" + course.status}>
-                      <i />
-                      {statusLabel(course.status)}
+                    <div className="cr-name-col">
+                      <span className="cr-name">{loc.title}</span>
+                      <span className="cr-status">
+                        <i className={"dot " + course.status} />
+                        {t.courseStatus(course.status)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="cr-track">
+                    <div
+                      className="seg-bar"
+                      aria-label={t.progressAria(loc.title, course.done, course.total)}
+                    >
+                      {visibleItems.map((it, idx) => (
+                        <span
+                          key={idx}
+                          className={"seg " + segmentState(it, cur, course.status)}
+                          title={`${it.index ? it.index + " · " : ""}${it.label} · ${t.itemState(it.state)}`}
+                        />
+                      ))}
+                    </div>
+                    <span className="cr-next" title={nextText}>
+                      {nextText}
                     </span>
                   </div>
-                  <span className="cc-frac">
-                    <b>{course.done}</b>/{course.total}
-                  </span>
+
+                  <div className="cr-frac mono">
+                    <b>{course.done}</b>
+                    <span>/{course.total}</span>
+                  </div>
                 </div>
 
                 <div
-                  className="seg-bar"
-                  aria-label={`${course.title} 进度 ${course.done}/${course.total}`}
+                  className={"syllabus-wrap" + (open ? " open" : "")}
+                  aria-hidden={!open}
                 >
-                  {visibleItems.map((it, idx) => (
-                    <span
-                      key={idx}
-                      className={"seg " + segmentState(it, cur, course.status)}
-                      title={`${it.index ? it.index + " · " : ""}${it.label} · ${itemStateLabel(it.state)}`}
-                    />
-                  ))}
-                </div>
+                  <div className="syllabus">
+                    <div className="syl-bar">
+                      <span className="syl-sub">{loc.subtitle}</span>
+                      <div className="syl-links">
+                        {course.notes_url && (
+                          <a
+                            className="ext-link"
+                            data-kubai-trigger
+                            href={course.notes_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            tabIndex={open ? 0 : -1}
+                          >
+                            {t.notes}
+                            <ArrowUpRight
+                              size={12}
+                              strokeWidth={2}
+                              color="currentColor"
+                              trigger="parent"
+                            />
+                          </a>
+                        )}
+                        <a
+                          className="ext-link"
+                          href={course.repo_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          tabIndex={open ? 0 : -1}
+                        >
+                          <GitHubMark />
+                          {t.repo}
+                        </a>
+                      </div>
+                    </div>
 
-                <div className="cc-foot">
-                  <span className="cc-next" title={nextLabel}>
-                    {nextLabel}
-                  </span>
-                  <span className="cc-links" onClick={(e) => e.stopPropagation()}>
-                    {cur?.topic_url && (
-                      <a
-                        className="ext-link"
-                        data-kubai-trigger
-                        href={cur.topic_url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        课程
-                        <ArrowUpRight size={13} strokeWidth={2} color="currentColor" trigger="parent" />
-                      </a>
-                    )}
-                    {course.notes_url && (
-                      <a
-                        className="ext-link"
-                        data-kubai-trigger
-                        href={course.notes_url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        笔记
-                        <ArrowUpRight size={13} strokeWidth={2} color="currentColor" trigger="parent" />
-                      </a>
-                    )}
-                  </span>
+                    <div className="syl-grid">
+                      {(course.items || []).map((item, idx) => {
+                        const st =
+                          item.state === "⏭️"
+                            ? "skip"
+                            : segmentState(item, course.current, course.status);
+                        return (
+                          <div key={idx} className={"syl-row" + (st === "skip" ? " skip" : "")}>
+                            <i className={"dot " + st} />
+                            <span className="syl-idx mono">{item.index || idx}</span>
+                            {item.topic_url ? (
+                              <a
+                                className="syl-name"
+                                href={item.topic_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                tabIndex={open ? 0 : -1}
+                              >
+                                {item.label}
+                              </a>
+                            ) : (
+                              <span className="syl-name">{item.label}</span>
+                            )}
+                            {item.code_url ? (
+                              <a
+                                className="syl-code mono"
+                                data-kubai-trigger
+                                href={item.code_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                tabIndex={open ? 0 : -1}
+                              >
+                                <Folder size={14} color="currentColor" trigger="parent" />
+                                {item.code}
+                              </a>
+                            ) : (
+                              <span className="syl-state">{t.itemState(item.state)}</span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
-              </div>
+              </Fragment>
             );
           })}
         </div>
-
-        {/* Expanded Syllabus Panel */}
-        {selectedCourse && (
-          <div className="syllabus-panel">
-            <div className="sp-head">
-              <div className="sp-title">
-                <CourseIcon repo={selectedCourse.repo} status={selectedCourse.status} />
-                <b>{selectedCourse.title}</b>
-                <span>{selectedCourse.subtitle}</span>
-              </div>
-              <div className="sp-actions">
-                {selectedCourse.notes_url && (
-                  <a
-                    className="ext-link"
-                    data-kubai-trigger
-                    href={selectedCourse.notes_url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    笔记
-                    <ArrowUpRight size={13} strokeWidth={2} color="currentColor" trigger="parent" />
-                  </a>
-                )}
-                <a
-                  className="icon-link"
-                  href={selectedCourse.repo_url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <GitHubMark />
-                  GitHub
-                </a>
-                <button
-                  onClick={() => {
-                    setSelectedRepo(null);
-                    setShowAllLogs(false);
-                  }}
-                >
-                  收起
-                </button>
-              </div>
-            </div>
-
-            <div className="sp-list">
-              {(selectedCourse.items || []).map((item, idx) => {
-                const st =
-                  item.state === "⏭️"
-                    ? "skip"
-                    : segmentState(item, selectedCourse.current, selectedCourse.status);
-                return (
-                  <div key={idx} className={"sp-row" + (st === "skip" ? " skip" : "")}>
-                    <i className={"sp-dot " + st} />
-                    <span className="sp-idx">{item.index || idx}</span>
-                    {item.topic_url ? (
-                      <a
-                        className="sp-name"
-                        href={item.topic_url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {item.label}
-                      </a>
-                    ) : (
-                      <span className="sp-name">{item.label}</span>
-                    )}
-                    {item.code_url ? (
-                      <a
-                        className="sp-code"
-                        data-kubai-trigger
-                        href={item.code_url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <Folder size={15} color="currentColor" trigger="parent" />
-                        {item.code}
-                      </a>
-                    ) : (
-                      <span className="sp-state">{itemStateLabel(item.state)}</span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </section>
 
-      {/* Secondary Row: 6-Month Rhythm + Clean Milestones */}
-      <section className="lower-grid">
-        <div className="panel rhythm-panel">
-          <div className="panel-head">
-            <h3>
-              <Activity size={16} color="var(--green)" trigger="none" />
-              学习节奏
-              {selectedCourse ? <span>{selectedCourse.title}</span> : <span>近半年</span>}
-            </h3>
+      {/* Quiet Full-Width Rhythm */}
+      <section className="section rhythm-sec" aria-label={t.rhythmAria}>
+        <div className="sec-head">
+          <div className="sec-left">
+            <span className="sec-title">
+              {t.rhythmTitle}
+              {selectedCourse ? ` · ${selectedCourse.title}` : ""}
+            </span>
+          </div>
+          <div className="sec-right">
             {!selectedCourse ? (
-              <div className="tabs" role="tablist" aria-label="热力图范围">
+              <div className="tabs" role="tablist" aria-label={t.scopeAria}>
                 <button
                   role="tab"
                   aria-selected={rhythmScope === "all"}
                   className={rhythmScope === "all" ? "on" : ""}
                   onClick={() => setRhythmScope("all")}
                 >
-                  全部
+                  {t.all}
                 </button>
                 <button
                   role="tab"
@@ -539,144 +543,68 @@ export default function App() {
                   className={rhythmScope === "course" ? "on" : ""}
                   onClick={() => setRhythmScope("course")}
                 >
-                  仅课程
+                  {t.coursesOnly}
                 </button>
               </div>
             ) : (
-              <button className="clear-btn" onClick={() => setSelectedRepo(null)}>
-                清除筛选 ✕
+              <button className="text-btn" onClick={() => setSelectedRepo(null)}>
+                {t.showAll}
               </button>
             )}
           </div>
-
-          <HeatGrid
-            days={rhythmDays}
-            startMs={model.heatStartMs}
-            maxDay={model.referenceDay}
-          />
-
-          <div className="rhythm-foot">
-            <span>
-              近 30 天：课程 <b>{model.last30Course}</b> · 项目 <b>{model.last30Project}</b> · 最长{" "}
-              <b>{model.bestStreak}</b> 天
-            </span>
-            <span className="legend" aria-hidden="true">
-              少 <i className="hcell" />
-              <i className="hcell l1" />
-              <i className="hcell l2" />
-              <i className="hcell l3" />
-              <i className="hcell l4" /> 多
-            </span>
-          </div>
         </div>
 
-        <div className="panel log-panel">
-          <div className="panel-head">
-            <h3>
-              {logMode === "milestone" ? (
-                <Flag size={15} color="var(--amber)" trigger="none" />
-              ) : (
-                <GitCommit size={16} color="var(--muted)" trigger="none" />
-              )}
-              近期动态
-              {selectedCourse && <span>{selectedCourse.title}</span>}
-            </h3>
-            <div className="tabs" role="tablist" aria-label="动态筛选">
-              <button
-                role="tab"
-                aria-selected={logMode === "milestone"}
-                className={logMode === "milestone" ? "on" : ""}
-                onClick={() => {
-                  setLogMode("milestone");
-                  setShowAllLogs(false);
-                }}
-              >
-                里程碑
-              </button>
-              <button
-                role="tab"
-                aria-selected={logMode === "all"}
-                className={logMode === "all" ? "on" : ""}
-                onClick={() => {
-                  setLogMode("all");
-                  setShowAllLogs(false);
-                }}
-              >
-                全部
-              </button>
-            </div>
-          </div>
+        <HeatGrid
+          days={rhythmDays}
+          startMs={model.heatStartMs}
+          maxDay={model.referenceDay}
+          ariaLabel={t.heatmapAria}
+          monthLabel={t.monthLabel}
+          commitTip={t.commitTip}
+        />
 
-          {visibleLogs.length === 0 ? (
-            <div className="log-empty">
-              <span>暂无里程碑</span>
-              {logMode === "milestone" && scopedCommits.length > 0 && (
-                <button onClick={() => setLogMode("all")}>
-                  查看全部 {scopedCommits.length} 条提交
-                </button>
-              )}
-            </div>
-          ) : (
-            <>
-              <div className="log-list">
-                {logSlice.map((c) => (
-                  <a
-                    key={c.repo + c.sha}
-                    className="log-item"
-                    href={`https://github.com/${commitsData.owner}/${c.repo}/commit/${c.sha}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    title={`${day(c.date)} · ${c.msg}`}
-                  >
-                    <span className="li-date">{day(c.date).slice(5)}</span>
-                    <span className={"li-repo" + (c.group === "course" ? " course" : "")}>
-                      {model.repoTitles.get(c.repo) || c.repo}
-                    </span>
-                    <span className="li-msg">{cleanCommitMsg(c.msg)}</span>
-                  </a>
-                ))}
-              </div>
-              {visibleLogs.length > 6 && (
-                <button
-                  className="more-link"
-                  onClick={() => setShowAllLogs((v) => !v)}
-                >
-                  {showAllLogs ? "收起" : `展开更多（共 ${visibleLogs.length} 条）`}
-                </button>
-              )}
-            </>
-          )}
+        <div className="rhythm-meta">
+          <span className="mono">{t.last30d(model.last30Course, model.last30Project)}</span>
+          <span className="legend" aria-hidden="true">
+            {t.less}
+            <i className="hcell" />
+            <i className="hcell l1" />
+            <i className="hcell l2" />
+            <i className="hcell l3" />
+            <i className="hcell l4" />
+            {t.more}
+          </span>
         </div>
       </section>
 
-      {/* Quiet Footer with Long-Term Projects */}
+      {/* Minimal Footer */}
       <footer className="foot">
-        <div className="foot-projects">
-          <span className="foot-label">长期项目</span>
+        <div className="foot-left">
+          <span className="foot-label">{t.projects}</span>
           {model.projects.map((p) => {
+            const loc = localizeRepo(locale, p.repo, p.title, p.subtitle);
             const last = model.repoLast.get(p.repo);
             const ago = last ? diffDays(last, model.referenceDay) : null;
             return (
               <a
                 key={p.repo}
-                data-kubai-trigger
+                className="proj-link"
                 href={p.notes_url || p.repo_url}
                 target="_blank"
                 rel="noreferrer"
-                className="proj-pill"
-                title={`${p.subtitle} · ${formatDaysAgo(ago)}`}
+                title={`${loc.subtitle} · ${t.daysAgo(ago)}`}
               >
-                <ProjectIcon repo={p.repo} />
-                {p.title}
-                <span>{model.repoCount.get(p.repo) || 0}</span>
+                {loc.title}
+                <span className="mono">{model.repoCount.get(p.repo) || 0}</span>
               </a>
             );
           })}
         </div>
-        <div className="foot-meta">
-          <span>同步于 {model.syncedDay}</span>
+
+        <div className="foot-right">
+          <span className="mono">{model.syncedDay}</span>
           <a
-            className="icon-link"
+            className="ext-link"
             href={`https://github.com/${commitsData.owner}`}
             target="_blank"
             rel="noreferrer"
