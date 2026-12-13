@@ -66,6 +66,15 @@ export async function loadCourses(): Promise<CoursesPayload> {
 
 export const day = (iso: string) => iso.slice(0, 10);
 
+export function localDay(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return day(iso);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${dd}`;
+}
+
 export function dayToUtcMs(dayStr: string): number {
   return new Date(dayStr + "T00:00:00Z").getTime();
 }

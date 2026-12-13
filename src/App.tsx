@@ -15,6 +15,7 @@ import {
   diffDays,
   loadCommits,
   loadCourses,
+  localDay,
   longestStreak,
 } from "./lib/data";
 import type { CommitsPayload, Course, CourseItem, CoursesPayload } from "./lib/data";
@@ -591,7 +592,7 @@ export default function App() {
       {/* Minimal Footer */}
       <footer className="foot">
         <span className="foot-sync" title={t.syncedTip(commitsData.synced_at)}>
-          {t.syncedLabel} <span className="mono">{model.syncedDay}</span>
+          {t.syncedLabel} <span className="mono">{localDay(commitsData.synced_at)}</span>
         </span>
         <a
           className="foot-gh ext-link"

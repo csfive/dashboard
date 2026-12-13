@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { currentStreak, diffDays, formatDaysAgo, longestStreak } from "./data";
+import { currentStreak, diffDays, formatDaysAgo, localDay, longestStreak } from "./data";
 
 describe("date and streak calculations", () => {
   test("computes active streak on reference day and yesterday", () => {
@@ -25,5 +25,7 @@ describe("date and streak calculations", () => {
     expect(formatDaysAgo(1)).toBe("1 天前");
     expect(formatDaysAgo(5)).toBe("5 天前");
     expect(formatDaysAgo(null)).toBe("暂无记录");
+    expect(localDay("invalid")).toBe("invalid");
+    expect(localDay("2026-12-13T16:30:00Z")).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
