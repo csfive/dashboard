@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="csfive">
+  <style>
+    .ink { fill: #171717; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #F5F5F3; }
+    }
+  </style>
+  <path class="ink" d="M26 8A30 30 0 0 1 56 38H26ZM21 16V38H8Z"/>
+  <path class="ink" d="M8 44H56L46 56H18Z"/>
+</svg>
