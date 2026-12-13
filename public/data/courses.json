@@ -1,6 +1,6 @@
 {
   "owner": "csfive",
-  "synced_at": "2026-12-13T17:27:34Z",
+  "synced_at": "2026-12-13T17:29:43Z",
   "courses": [
     {
       "repo": "CS50x",
@@ -10,7 +10,6 @@
       "group": "course",
       "repo_url": "https://github.com/csfive/CS50x",
       "notes_url": "https://csfive.org/cs50x/",
-      "stars": 616,
       "items": [
         {
           "index": "0",
@@ -123,7 +122,6 @@
       "group": "course",
       "repo_url": "https://github.com/csfive/CS50P",
       "notes_url": "https://csfive.org/cs50p/",
-      "stars": 327,
       "items": [
         {
           "index": "0",
@@ -235,7 +233,6 @@
       "group": "course",
       "repo_url": "https://github.com/csfive/CS50-2D",
       "notes_url": "https://csfive.org/cs50-2d/",
-      "stars": 2,
       "items": [
         {
           "index": "0",
@@ -331,7 +328,6 @@
       "group": "course",
       "repo_url": "https://github.com/csfive/missing-semester",
       "notes_url": "https://csfive.org/missing-semester/",
-      "stars": 6,
       "items": [
         {
           "index": "0",
@@ -418,38 +414,6 @@
         "code_url": ""
       },
       "status": "in-progress"
-    },
-    {
-      "repo": "composing-programs-zh",
-      "title": "Composing Programs",
-      "subtitle": "SICP Python 中文版",
-      "subtitle_en": "SICP in Python (Chinese Edition)",
-      "group": "project",
-      "repo_url": "https://github.com/csfive/composing-programs-zh",
-      "notes_url": "https://composingprograms.csfive.org/",
-      "stars": 697,
-      "items": null,
-      "done": 0,
-      "total": 0,
-      "skipped": 0,
-      "current": null,
-      "status": "project"
-    },
-    {
-      "repo": "home",
-      "title": "CS Five 笔记站",
-      "subtitle": "自学指北与课程笔记",
-      "subtitle_en": "Self-study guides & course notes",
-      "group": "project",
-      "repo_url": "https://github.com/csfive/home",
-      "notes_url": "https://csfive.org/",
-      "stars": 35,
-      "items": null,
-      "done": 0,
-      "total": 0,
-      "skipped": 0,
-      "current": null,
-      "status": "project"
     }
   ]
 }

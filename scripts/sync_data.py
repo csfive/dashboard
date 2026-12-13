@@ -31,10 +31,10 @@ VALID_STATES = ("✅", "🚧", "⏸️", "⬜", "⏭️")
 @dataclass(frozen=True)
 class RepoSpec:
     repo: str
-    title: str
     group: str  # "course" | "project"
     local_dir: str
-    notes_url: str
+    title: str = ""
+    notes_url: str = ""
     subtitle: str = ""
     subtitle_en: str = ""
 
@@ -76,24 +76,9 @@ TRACKED_REPOS: tuple[RepoSpec, ...] = (
         subtitle="计算机教育中缺失的一课",
         subtitle_en="The Missing Semester of Your CS Education",
     ),
-    RepoSpec(
-        repo="composing-programs-zh",
-        title="Composing Programs",
-        group="project",
-        local_dir="composing-programs-zh",
-        notes_url="https://composingprograms.csfive.org/",
-        subtitle="SICP Python 中文版",
-        subtitle_en="SICP in Python (Chinese Edition)",
-    ),
-    RepoSpec(
-        repo="home",
-        title="CS Five 笔记站",
-        group="project",
-        local_dir="csfive-home",
-        notes_url="https://csfive.org/",
-        subtitle="自学指北与课程笔记",
-        subtitle_en="Self-study guides & course notes",
-    ),
+    # Commit-only project repos (counted in heatmap & streak, not shown as courses)
+    RepoSpec(repo="composing-programs-zh", group="project", local_dir="composing-programs-zh"),
+    RepoSpec(repo="home", group="project", local_dir="csfive-home"),
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -184,27 +169,8 @@ def summarize_course(
     spec: RepoSpec,
     md: str | None,
     owner: str = OWNER,
-    stars: int | None = None,
 ) -> dict[str, Any]:
     repo_url = f"https://github.com/{owner}/{spec.repo}"
-    if spec.group == "project":
-        return {
-            "repo": spec.repo,
-            "title": spec.title,
-            "subtitle": spec.subtitle,
-            "subtitle_en": spec.subtitle_en,
-            "group": "project",
-            "repo_url": repo_url,
-            "notes_url": spec.notes_url,
-            "stars": stars,
-            "items": None,
-            "done": 0,
-            "total": 0,
-            "skipped": 0,
-            "current": None,
-            "status": "project",
-        }
-
     if md is None:
         return {
             "repo": spec.repo,
@@ -214,7 +180,6 @@ def summarize_course(
             "group": "course",
             "repo_url": repo_url,
             "notes_url": spec.notes_url,
-            "stars": stars,
             "items": [],
             "done": 0,
             "total": 0,
@@ -253,7 +218,6 @@ def summarize_course(
         "group": "course",
         "repo_url": repo_url,
         "notes_url": extract_notes_url(md, spec.notes_url),
-        "stars": stars,
         "items": items,
         "done": done,
         "total": total,
@@ -465,34 +429,6 @@ def read_github_commits(
     return out
 
 
-def read_github_stars(owner: str, repo: str) -> int | None:
-    url = f"https://api.github.com/repos/{owner}/{repo}"
-    req = urllib.request.Request(url, headers=_github_headers())
-    try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            info = json.loads(resp.read().decode("utf-8"))
-            count = info.get("stargazers_count")
-            return int(count) if isinstance(count, int) else None
-    except Exception as exc:
-        print(f"warn: fetch stars for {repo} failed: {exc}", file=sys.stderr)
-        return None
-
-
-def load_previous_stars(out_dir: Path) -> dict[str, int]:
-    path = out_dir / "courses.json"
-    if not path.exists():
-        return {}
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-        return {
-            c["repo"]: c["stars"]
-            for c in data.get("courses", [])
-            if isinstance(c.get("stars"), int)
-        }
-    except Exception:
-        return {}
-
-
 def sync(
     *,
     source: str = "auto",
@@ -504,7 +440,6 @@ def sync(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     sibling = sibling_root or ROOT.parent
     synced_at = (now_utc or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    prev_stars = load_previous_stars(out_dir)
 
     courses: list[dict[str, Any]] = []
     commits: list[dict[str, Any]] = []
@@ -512,11 +447,9 @@ def sync(
     effective_source = "github" if (source == "auto" and os.environ.get("GITHUB_ACTIONS")) else source
 
     for spec in TRACKED_REPOS:
-        md = read_readme(spec, effective_source, sibling, owner=owner) if spec.group == "course" else None
-        stars = read_github_stars(owner, spec.repo) if effective_source != "local" else prev_stars.get(spec.repo)
-        if stars is None:
-            stars = prev_stars.get(spec.repo)
-        courses.append(summarize_course(spec, md, owner=owner, stars=stars))
+        if spec.group == "course":
+            md = read_readme(spec, effective_source, sibling, owner=owner)
+            courses.append(summarize_course(spec, md, owner=owner))
 
         repo_commits: list[dict[str, Any]] = []
         if effective_source in ("local", "auto") and (sibling / spec.local_dir / ".git").exists():
