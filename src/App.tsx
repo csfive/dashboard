@@ -19,7 +19,7 @@ import {
   longestStreak,
 } from "./lib/data";
 import type { CommitsPayload, Course, CourseItem, CoursesPayload } from "./lib/data";
-import { detectLocale, getMessages, localizeRepo } from "./lib/i18n";
+import { detectLocale, getMessages } from "./lib/i18n";
 
 const HEAT_WEEKS = 26;
 
@@ -368,7 +368,8 @@ export default function App() {
       <section className="courses-sec" aria-label={t.coursesAria}>
         <div className="course-list">
           {model.courses.map((course) => {
-            const loc = localizeRepo(locale, course.repo, course.title, course.subtitle);
+            const subtitle =
+              locale === "en" && course.subtitle_en ? course.subtitle_en : course.subtitle;
             const open = selectedRepo === course.repo;
             const visibleItems = (course.items || []).filter((i) => i.state !== "⏭️");
             const cur = course.current;
@@ -408,7 +409,7 @@ export default function App() {
                   <div className="cr-id">
                     <CourseIcon repo={course.repo} status={course.status} />
                     <div className="cr-name-col">
-                      <span className="cr-name">{loc.title}</span>
+                      <span className="cr-name">{course.title}</span>
                       <span className="cr-status">
                         <i className={"dot " + course.status} />
                         {t.courseStatus(course.status)}
@@ -419,7 +420,7 @@ export default function App() {
                   <div className="cr-track">
                     <div
                       className="seg-bar"
-                      aria-label={t.progressAria(loc.title, course.done, course.total)}
+                      aria-label={t.progressAria(course.title, course.done, course.total)}
                     >
                       {visibleItems.map((it, idx) => (
                         <span
@@ -446,7 +447,7 @@ export default function App() {
                 >
                   <div className="syllabus">
                     <div className="syl-bar">
-                      <span className="syl-sub">{loc.subtitle}</span>
+                      <span className="syl-sub">{subtitle}</span>
                       <div className="syl-links">
                         {course.notes_url && (
                           <a

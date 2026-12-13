@@ -39,29 +39,6 @@ const EN_MONTHS = [
   "Dec",
 ];
 
-const REPO_EN: Record<string, { title?: string; subtitle?: string }> = {
-  CS50x: { subtitle: "Introduction to Computer Science" },
-  CS50P: { subtitle: "Introduction to Programming with Python" },
-  "CS50-2D": { subtitle: "Introduction to Game Development" },
-  "missing-semester": { subtitle: "The Missing Semester of Your CS Education" },
-  "composing-programs-zh": { subtitle: "SICP in Python (Chinese Edition)" },
-  home: { title: "CS Five Notes", subtitle: "Self-study guides & course notes" },
-};
-
-export function localizeRepo(
-  locale: Locale,
-  repo: string,
-  title: string,
-  subtitle: string,
-): { title: string; subtitle: string } {
-  if (locale === "zh") return { title, subtitle };
-  const mapped = REPO_EN[repo];
-  return {
-    title: mapped?.title ?? title,
-    subtitle: mapped?.subtitle ?? subtitle,
-  };
-}
-
 export function getMessages(locale: Locale) {
   if (locale === "en") {
     return {

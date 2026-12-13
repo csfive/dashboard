@@ -36,6 +36,7 @@ class RepoSpec:
     local_dir: str
     notes_url: str
     subtitle: str = ""
+    subtitle_en: str = ""
 
 
 TRACKED_REPOS: tuple[RepoSpec, ...] = (
@@ -46,6 +47,7 @@ TRACKED_REPOS: tuple[RepoSpec, ...] = (
         local_dir="CS50x",
         notes_url="https://csfive.org/cs50x/",
         subtitle="计算机科学导论",
+        subtitle_en="Introduction to Computer Science",
     ),
     RepoSpec(
         repo="CS50P",
@@ -54,6 +56,7 @@ TRACKED_REPOS: tuple[RepoSpec, ...] = (
         local_dir="CS50P",
         notes_url="https://csfive.org/cs50p/",
         subtitle="Python 编程导论",
+        subtitle_en="Introduction to Programming with Python",
     ),
     RepoSpec(
         repo="CS50-2D",
@@ -62,6 +65,7 @@ TRACKED_REPOS: tuple[RepoSpec, ...] = (
         local_dir="CS50-2D",
         notes_url="https://csfive.org/cs50-2d/",
         subtitle="2D 游戏开发导论",
+        subtitle_en="Introduction to Game Development",
     ),
     RepoSpec(
         repo="missing-semester",
@@ -70,6 +74,7 @@ TRACKED_REPOS: tuple[RepoSpec, ...] = (
         local_dir="missing-semester",
         notes_url="https://csfive.org/missing-semester/",
         subtitle="计算机教育中缺失的一课",
+        subtitle_en="The Missing Semester of Your CS Education",
     ),
     RepoSpec(
         repo="composing-programs-zh",
@@ -78,6 +83,7 @@ TRACKED_REPOS: tuple[RepoSpec, ...] = (
         local_dir="composing-programs-zh",
         notes_url="https://composingprograms.csfive.org/",
         subtitle="SICP Python 中文版",
+        subtitle_en="SICP in Python (Chinese Edition)",
     ),
     RepoSpec(
         repo="home",
@@ -86,6 +92,7 @@ TRACKED_REPOS: tuple[RepoSpec, ...] = (
         local_dir="csfive-home",
         notes_url="https://csfive.org/",
         subtitle="自学指北与课程笔记",
+        subtitle_en="Self-study guides & course notes",
     ),
 )
 
@@ -178,15 +185,14 @@ def summarize_course(
     md: str | None,
     owner: str = OWNER,
     stars: int | None = None,
-    subtitle: str | None = None,
 ) -> dict[str, Any]:
     repo_url = f"https://github.com/{owner}/{spec.repo}"
-    resolved_subtitle = subtitle or spec.subtitle
     if spec.group == "project":
         return {
             "repo": spec.repo,
             "title": spec.title,
-            "subtitle": resolved_subtitle,
+            "subtitle": spec.subtitle,
+            "subtitle_en": spec.subtitle_en,
             "group": "project",
             "repo_url": repo_url,
             "notes_url": spec.notes_url,
@@ -203,7 +209,8 @@ def summarize_course(
         return {
             "repo": spec.repo,
             "title": spec.title,
-            "subtitle": resolved_subtitle,
+            "subtitle": spec.subtitle,
+            "subtitle_en": spec.subtitle_en,
             "group": "course",
             "repo_url": repo_url,
             "notes_url": spec.notes_url,
@@ -241,7 +248,8 @@ def summarize_course(
     return {
         "repo": spec.repo,
         "title": spec.title,
-        "subtitle": resolved_subtitle,
+        "subtitle": spec.subtitle,
+        "subtitle_en": spec.subtitle_en,
         "group": "course",
         "repo_url": repo_url,
         "notes_url": extract_notes_url(md, spec.notes_url),
@@ -457,44 +465,30 @@ def read_github_commits(
     return out
 
 
-def extract_subtitle_from_description(description: str | None) -> str:
-    """Extract the subtitle after the middot (`·`) in a GitHub repo description."""
-    if not description or "·" not in description:
-        return ""
-    return description.rsplit("·", 1)[1].strip()
-
-
-def read_github_repo_meta(owner: str, repo: str) -> tuple[int | None, str | None]:
+def read_github_stars(owner: str, repo: str) -> int | None:
     url = f"https://api.github.com/repos/{owner}/{repo}"
     req = urllib.request.Request(url, headers=_github_headers())
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             info = json.loads(resp.read().decode("utf-8"))
             count = info.get("stargazers_count")
-            stars = int(count) if isinstance(count, int) else None
-            desc = info.get("description")
-            description = desc.strip() if isinstance(desc, str) else None
-            return stars, description
+            return int(count) if isinstance(count, int) else None
     except Exception as exc:
-        print(f"warn: fetch repo meta for {repo} failed: {exc}", file=sys.stderr)
-        return None, None
+        print(f"warn: fetch stars for {repo} failed: {exc}", file=sys.stderr)
+        return None
 
 
-def load_previous_meta(out_dir: Path) -> dict[str, tuple[int | None, str]]:
+def load_previous_stars(out_dir: Path) -> dict[str, int]:
     path = out_dir / "courses.json"
     if not path.exists():
         return {}
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-        out: dict[str, tuple[int | None, str]] = {}
-        for c in data.get("courses", []):
-            repo = c.get("repo")
-            if not isinstance(repo, str):
-                continue
-            stars = c["stars"] if isinstance(c.get("stars"), int) else None
-            subtitle = c["subtitle"].strip() if isinstance(c.get("subtitle"), str) else ""
-            out[repo] = (stars, subtitle)
-        return out
+        return {
+            c["repo"]: c["stars"]
+            for c in data.get("courses", [])
+            if isinstance(c.get("stars"), int)
+        }
     except Exception:
         return {}
 
@@ -510,7 +504,7 @@ def sync(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     sibling = sibling_root or ROOT.parent
     synced_at = (now_utc or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    prev_meta = load_previous_meta(out_dir)
+    prev_stars = load_previous_stars(out_dir)
 
     courses: list[dict[str, Any]] = []
     commits: list[dict[str, Any]] = []
@@ -519,18 +513,10 @@ def sync(
 
     for spec in TRACKED_REPOS:
         md = read_readme(spec, effective_source, sibling, owner=owner) if spec.group == "course" else None
-        prev_stars, prev_subtitle = prev_meta.get(spec.repo, (None, ""))
-        if effective_source != "local":
-            stars, description = read_github_repo_meta(owner, spec.repo)
-        else:
-            stars, description = prev_stars, None
+        stars = read_github_stars(owner, spec.repo) if effective_source != "local" else prev_stars.get(spec.repo)
         if stars is None:
-            stars = prev_stars
-        if spec.group == "course":
-            subtitle = extract_subtitle_from_description(description) or prev_subtitle or spec.subtitle
-        else:
-            subtitle = spec.subtitle
-        courses.append(summarize_course(spec, md, owner=owner, stars=stars, subtitle=subtitle))
+            stars = prev_stars.get(spec.repo)
+        courses.append(summarize_course(spec, md, owner=owner, stars=stars))
 
         repo_commits: list[dict[str, Any]] = []
         if effective_source in ("local", "auto") and (sibling / spec.local_dir / ".git").exists():

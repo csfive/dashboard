@@ -34,6 +34,7 @@ export type Course = {
   repo: string;
   title: string;
   subtitle: string;
+  subtitle_en?: string;
   group: RepoGroup;
   repo_url: string;
   notes_url: string;
