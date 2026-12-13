@@ -16,7 +16,7 @@ describe("locale detection and localization", () => {
 
   test("formats localized labels and repo names cleanly", () => {
     const en = getMessages("en");
-    expect(en.pageTitle).toBe("Study Dashboard · CS Five");
+    expect(en.pageTitle).toBe("Dashboard · CS Five");
     expect(en.commitTip("2026-12-13", 1)).toBe("2026-12-13 · 1 commit");
     expect(en.commitTip("2026-12-13", 3)).toBe("2026-12-13 · 3 commits");
     expect(localizeRepo("en", "home", "CS Five 笔记站", "自学指北与课程笔记").title).toBe(

@@ -66,8 +66,8 @@ export function getMessages(locale: Locale) {
   if (locale === "en") {
     return {
       htmlLang: "en",
-      pageTitle: "Study Dashboard · CS Five",
-      brandMain: "Study Dashboard",
+      pageTitle: "Dashboard · CS Five",
+      brandMain: "Dashboard",
       brandSub: "CS Five",
       loading: "Loading…",
       themeAria: "Toggle light or dark theme",
