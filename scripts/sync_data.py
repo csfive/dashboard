@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 OWNER = "csfive"
-DEFAULT_AUTHOR = "mancuoj"
+DEFAULT_AUTHORS = ("mancuoj", "clcs")
 
 VALID_STATES = ("✅", "🚧", "⏸️", "⬜", "⏭️")
 
@@ -253,12 +253,15 @@ def summarize_course(
     }
 
 
-def is_personal_author(author: str, expected: str = DEFAULT_AUTHOR) -> bool:
-    """Keep only commits authored by the target user, excluding all bots."""
+def is_personal_author(
+    author: str, expected: tuple[str, ...] | list[str] | str = DEFAULT_AUTHORS
+) -> bool:
+    """Keep only commits authored by the target user(s), excluding all bots."""
     clean = author.strip().lower()
     if not clean or "[bot]" in clean:
         return False
-    return clean == expected.strip().lower()
+    allowed = (expected,) if isinstance(expected, str) else expected
+    return clean in {a.strip().lower() for a in allowed}
 
 
 def is_milestone_commit(group: str, msg: str) -> bool:
@@ -367,7 +370,9 @@ def read_readme(spec: RepoSpec, source: str, sibling_root: Path, owner: str = OW
         return None
 
 
-def read_local_commits(spec: RepoSpec, sibling_root: Path, author: str) -> list[dict[str, Any]]:
+def read_local_commits(
+    spec: RepoSpec, sibling_root: Path, authors: tuple[str, ...]
+) -> list[dict[str, Any]]:
     repo_dir = sibling_root / spec.local_dir
     if not (repo_dir / ".git").exists():
         return []
@@ -383,7 +388,7 @@ def read_local_commits(spec: RepoSpec, sibling_root: Path, author: str) -> list[
         if len(parts) != 4:
             continue
         sha, raw_date, committer, msg = parts
-        if not is_personal_author(committer, author):
+        if not is_personal_author(committer, authors):
             continue
         out.append(
             {
@@ -391,7 +396,7 @@ def read_local_commits(spec: RepoSpec, sibling_root: Path, author: str) -> list[
                 "group": spec.group,
                 "sha": sha,
                 "date": to_utc_iso(raw_date),
-                "author": author,
+                "author": committer.strip(),
                 "msg": msg.strip(),
                 "is_milestone": is_milestone_commit(spec.group, msg),
             }
@@ -400,44 +405,53 @@ def read_local_commits(spec: RepoSpec, sibling_root: Path, author: str) -> list[
 
 
 def read_github_commits(
-    spec: RepoSpec, owner: str, author: str, max_pages: int = 10
+    spec: RepoSpec, owner: str, authors: tuple[str, ...], max_pages: int = 10
 ) -> list[dict[str, Any]]:
+    seen: set[str] = set()
     out: list[dict[str, Any]] = []
-    for page in range(1, max_pages + 1):
-        qs = urllib.parse.urlencode({"author": author, "per_page": 100, "page": page})
-        url = f"https://api.github.com/repos/{owner}/{spec.repo}/commits?{qs}"
-        req = urllib.request.Request(url, headers=_github_headers())
-        try:
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                rows = json.loads(resp.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:
-            print(f"warn: GitHub commits fetch failed for {spec.repo}: {exc}", file=sys.stderr)
-            break
-        if not rows:
-            break
-        for row in rows:
-            commit_info = row.get("commit", {})
-            author_info = commit_info.get("author") or {}
-            login = (row.get("author") or {}).get("login") or author_info.get("name") or ""
-            if not is_personal_author(login, author):
-                continue
-            raw_date = author_info.get("date")
-            msg = (commit_info.get("message") or "").splitlines()[0].strip()
-            if not raw_date or not msg:
-                continue
-            out.append(
-                {
-                    "repo": spec.repo,
-                    "group": spec.group,
-                    "sha": row["sha"][:7],
-                    "date": to_utc_iso(raw_date),
-                    "author": author,
-                    "msg": msg,
-                    "is_milestone": is_milestone_commit(spec.group, msg),
-                }
-            )
-        if len(rows) < 100:
-            break
+    for author in authors:
+        for page in range(1, max_pages + 1):
+            qs = urllib.parse.urlencode({"author": author, "per_page": 100, "page": page})
+            url = f"https://api.github.com/repos/{owner}/{spec.repo}/commits?{qs}"
+            req = urllib.request.Request(url, headers=_github_headers())
+            try:
+                with urllib.request.urlopen(req, timeout=20) as resp:
+                    rows = json.loads(resp.read().decode("utf-8"))
+            except urllib.error.HTTPError as exc:
+                print(
+                    f"warn: GitHub commits fetch failed for {spec.repo} ({author}): {exc}",
+                    file=sys.stderr,
+                )
+                break
+            if not rows:
+                break
+            for row in rows:
+                sha = row["sha"][:7]
+                if sha in seen:
+                    continue
+                commit_info = row.get("commit", {})
+                author_info = commit_info.get("author") or {}
+                login = (row.get("author") or {}).get("login") or author_info.get("name") or ""
+                if not is_personal_author(login, authors):
+                    continue
+                raw_date = author_info.get("date")
+                msg = (commit_info.get("message") or "").splitlines()[0].strip()
+                if not raw_date or not msg:
+                    continue
+                seen.add(sha)
+                out.append(
+                    {
+                        "repo": spec.repo,
+                        "group": spec.group,
+                        "sha": sha,
+                        "date": to_utc_iso(raw_date),
+                        "author": login,
+                        "msg": msg,
+                        "is_milestone": is_milestone_commit(spec.group, msg),
+                    }
+                )
+            if len(rows) < 100:
+                break
     return out
 
 
@@ -475,7 +489,7 @@ def sync(
     sibling_root: Path | None = None,
     out_dir: Path = DATA_DIR,
     owner: str = OWNER,
-    author: str = DEFAULT_AUTHOR,
+    authors: tuple[str, ...] = DEFAULT_AUTHORS,
     now_utc: datetime | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     sibling = sibling_root or ROOT.parent
@@ -496,9 +510,9 @@ def sync(
 
         repo_commits: list[dict[str, Any]] = []
         if effective_source in ("local", "auto") and (sibling / spec.local_dir / ".git").exists():
-            repo_commits = read_local_commits(spec, sibling, author=author)
+            repo_commits = read_local_commits(spec, sibling, authors=authors)
         elif effective_source != "local":
-            repo_commits = read_github_commits(spec, owner=owner, author=author)
+            repo_commits = read_github_commits(spec, owner=owner, authors=authors)
         commits.extend(repo_commits)
 
     commits.sort(key=lambda c: c["date"], reverse=True)
@@ -510,7 +524,7 @@ def sync(
     }
     commits_payload = {
         "owner": owner,
-        "author": author,
+        "author": ",".join(authors),
         "synced_at": synced_at,
         "commits": commits,
     }
@@ -534,17 +548,22 @@ def main(argv: list[str] | None = None) -> int:
         default="auto",
         help="Data source mode (default: auto).",
     )
-    parser.add_argument("--author", default=DEFAULT_AUTHOR, help="Target commit author to keep.")
+    parser.add_argument(
+        "--authors",
+        default=",".join(DEFAULT_AUTHORS),
+        help="Comma-separated commit authors to keep.",
+    )
     args = parser.parse_args(argv)
+    authors = tuple(a.strip() for a in args.authors.split(",") if a.strip()) or DEFAULT_AUTHORS
 
-    courses_payload, commits_payload = sync(source=args.source, author=args.author)
+    courses_payload, commits_payload = sync(source=args.source, authors=authors)
     commits = commits_payload["commits"]
     ref_day = commits_payload["synced_at"][:10]
     cur_streak, max_streak = compute_streaks({c["date"][:10] for c in commits}, ref_day)
     milestones = sum(1 for c in commits if c["is_milestone"])
 
     print(
-        f"Synced {len(commits)} commits ({milestones} milestones) for {args.author} "
+        f"Synced {len(commits)} commits ({milestones} milestones) for {','.join(authors)} "
         f"| streak {cur_streak}d (best {max_streak}d)",
         file=sys.stderr,
     )

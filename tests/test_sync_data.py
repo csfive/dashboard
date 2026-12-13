@@ -80,9 +80,10 @@ def test_summarize_course_in_progress_and_done():
 def test_is_personal_author_filters_bots_and_others():
     assert sd.is_personal_author("mancuoj")
     assert sd.is_personal_author("Mancuoj")
+    assert sd.is_personal_author("clcs")
     assert not sd.is_personal_author("dependabot[bot]")
     assert not sd.is_personal_author("renovate[bot]")
-    assert not sd.is_personal_author("clcs")
+    assert not sd.is_personal_author("Congwen-Wang")
     assert not sd.is_personal_author("")
 
 
