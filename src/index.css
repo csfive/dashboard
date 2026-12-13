@@ -732,54 +732,25 @@ a.syl-name:hover {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  flex-wrap: wrap;
   font-size: 12px;
   line-height: 1;
   color: var(--faint);
 }
 
-.foot-left,
-.foot-right {
+.foot-sync {
   display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
 }
 
-.proj-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--muted);
-  transition: color 0.15s ease;
-}
-
-.proj-stars {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 11px;
-  color: var(--faint);
-}
-
-.star-icon {
-  display: block;
-  flex: none;
-  transform: translateY(-0.5px);
-}
-
-.proj-link:hover {
-  color: var(--ink);
-}
-
-.foot-right .ext-link {
+.foot-gh {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   line-height: 1;
 }
 
-.foot-right .ext-link svg {
+.foot-gh svg {
   display: block;
   flex: none;
   transform: translateY(-0.5px);

@@ -54,29 +54,6 @@ function GitHubMark() {
   );
 }
 
-function StarMark() {
-  return (
-    <svg
-      className="star-icon"
-      viewBox="0 0 24 24"
-      width="11"
-      height="11"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-    </svg>
-  );
-}
-
-function formatStars(n: number): string {
-  return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
-}
-
 function CourseIcon({ repo, status }: { repo: string; status: Course["status"] }) {
   const color =
     status === "in-progress"
@@ -241,15 +218,11 @@ export default function App() {
     const syncedDay = day(commitsData.synced_at || coursesData.synced_at);
 
     const dayCounts: Record<string, number> = {};
-    const repoCount = new Map<string, number>();
-    const repoLast = new Map<string, string>();
     let latestCommitDay: string | null = null;
 
     for (const c of commits) {
       const d = day(c.date);
       dayCounts[d] = (dayCounts[d] || 0) + 1;
-      repoCount.set(c.repo, (repoCount.get(c.repo) || 0) + 1);
-      if (!repoLast.has(c.repo) || d > repoLast.get(c.repo)!) repoLast.set(c.repo, d);
       if (!latestCommitDay || d > latestCommitDay) latestCommitDay = d;
     }
 
@@ -280,7 +253,6 @@ export default function App() {
     const courses = allEntries
       .filter((c) => c.group === "course")
       .sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
-    const projects = allEntries.filter((c) => c.group === "project");
 
     const totalDone = courses.reduce((sum, c) => sum + c.done, 0);
     const totalLessons = courses.reduce((sum, c) => sum + c.total, 0);
@@ -289,9 +261,6 @@ export default function App() {
     return {
       commits,
       courses,
-      projects,
-      repoCount,
-      repoLast,
       syncedDay,
       referenceDay,
       heatStartMs,
@@ -621,46 +590,18 @@ export default function App() {
 
       {/* Minimal Footer */}
       <footer className="foot">
-        <div className="foot-left">
-          {model.projects.map((p) => {
-            const loc = localizeRepo(locale, p.repo, p.title, p.subtitle);
-            const last = model.repoLast.get(p.repo);
-            const ago = last ? diffDays(last, model.referenceDay) : null;
-            return (
-              <a
-                key={p.repo}
-                className="proj-link"
-                href={p.notes_url || p.repo_url}
-                target="_blank"
-                rel="noreferrer"
-                title={`${loc.subtitle} · ${t.daysAgo(ago)}`}
-              >
-                <span>{loc.title}</span>
-                {typeof p.stars === "number" && (
-                  <span className="proj-stars mono">
-                    <StarMark />
-                    {formatStars(p.stars)}
-                  </span>
-                )}
-              </a>
-            );
-          })}
-        </div>
-
-        <div className="foot-right">
-          <span className="mono" title={t.syncedTip(commitsData.synced_at)}>
-            {model.syncedDay}
-          </span>
-          <a
-            className="ext-link"
-            href={`https://github.com/${commitsData.owner}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <GitHubMark />
-            GitHub
-          </a>
-        </div>
+        <span className="foot-sync" title={t.syncedTip(commitsData.synced_at)}>
+          {t.syncedLabel} <span className="mono">{model.syncedDay}</span>
+        </span>
+        <a
+          className="foot-gh ext-link"
+          href={`https://github.com/${commitsData.owner}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <GitHubMark />
+          GitHub
+        </a>
       </footer>
     </div>
   );

@@ -93,6 +93,7 @@ export function getMessages(locale: Locale) {
       last30d: (c: number, p: number) => `Last 30d · Courses ${c} · Projects ${p}`,
       less: "Less",
       more: "More",
+      syncedLabel: "Synced",
       syncedTip: (iso: string) => {
         const d = new Date(iso);
         return Number.isNaN(d.getTime())
@@ -171,6 +172,7 @@ export function getMessages(locale: Locale) {
     last30d: (c: number, p: number) => `近 30 天 · 课程 ${c} · 项目 ${p}`,
     less: "少",
     more: "多",
+    syncedLabel: "同步于",
     syncedTip: (iso: string) => {
       const d = new Date(iso);
       return Number.isNaN(d.getTime())
