@@ -748,15 +748,24 @@ a.syl-name:hover {
 
 .proj-link {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 5px;
   color: var(--muted);
   transition: color 0.15s ease;
 }
 
-.proj-link span {
-  font-size: 11.5px;
+.proj-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
   color: var(--faint);
+}
+
+.star-icon {
+  display: block;
+  flex: none;
+  transform: translateY(-0.5px);
 }
 
 .proj-link:hover {

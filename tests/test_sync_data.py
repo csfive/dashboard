@@ -44,11 +44,12 @@ SAMPLE_DONE_README = """# Mini Course
 
 def test_parse_readme_handles_skipped_and_links():
     spec = sd.RepoSpec("CS50x", "CS50x", "course", "CS50x", "https://csfive.org/cs50x/")
-    summary = sd.summarize_course(spec, SAMPLE_CS50X_README)
+    summary = sd.summarize_course(spec, SAMPLE_CS50X_README, stars=42)
 
     assert summary["done"] == 2
     assert summary["skipped"] == 1
     assert summary["total"] == 3  # excludes skipped Scratch
+    assert summary["stars"] == 42
     assert summary["status"] == "paused"
     assert summary["current"]["label"] == "Final Project"
     assert summary["notes_url"] == "https://csfive.org/cs50x/"

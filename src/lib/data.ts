@@ -37,6 +37,7 @@ export type Course = {
   group: RepoGroup;
   repo_url: string;
   notes_url: string;
+  stars?: number | null;
   items: CourseItem[] | null;
   done: number;
   total: number;

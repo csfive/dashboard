@@ -1,6 +1,6 @@
 {
   "owner": "csfive",
-  "synced_at": "2026-12-13T16:11:02Z",
+  "synced_at": "2026-12-13T16:20:11Z",
   "courses": [
     {
       "repo": "CS50x",
@@ -9,6 +9,7 @@
       "group": "course",
       "repo_url": "https://github.com/csfive/CS50x",
       "notes_url": "https://csfive.org/cs50x/",
+      "stars": 616,
       "items": [
         {
           "index": "0",
@@ -127,6 +128,7 @@
       "group": "course",
       "repo_url": "https://github.com/csfive/CS50P",
       "notes_url": "https://csfive.org/cs50p/",
+      "stars": 327,
       "items": [
         {
           "index": "0",
@@ -237,6 +239,7 @@
       "group": "course",
       "repo_url": "https://github.com/csfive/CS50-2D",
       "notes_url": "https://csfive.org/cs50-2d/",
+      "stars": 2,
       "items": [
         {
           "index": "0",
@@ -331,6 +334,7 @@
       "group": "course",
       "repo_url": "https://github.com/csfive/missing-semester",
       "notes_url": "https://csfive.org/missing-semester/",
+      "stars": 6,
       "items": [
         {
           "index": "0",
@@ -425,6 +429,7 @@
       "group": "project",
       "repo_url": "https://github.com/csfive/composing-programs-zh",
       "notes_url": "https://composingprograms.csfive.org/",
+      "stars": 697,
       "items": null,
       "done": 0,
       "total": 0,
@@ -439,6 +444,7 @@
       "group": "project",
       "repo_url": "https://github.com/csfive/home",
       "notes_url": "https://csfive.org/",
+      "stars": 35,
       "items": null,
       "done": 0,
       "total": 0,
