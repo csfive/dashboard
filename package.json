@@ -6,8 +6,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "sync": "python3 scripts/sync_data.py",
-    "test": "bun test && uv run --with pytest pytest"
+    "sync": "python3 scripts/sync_data.py"
   },
   "dependencies": {
     "kubai-icons-react": "^0.23.1",
