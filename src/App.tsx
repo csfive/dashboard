@@ -580,7 +580,6 @@ export default function App() {
       {/* Minimal Footer */}
       <footer className="foot">
         <div className="foot-left">
-          <span className="foot-label">{t.projects}</span>
           {model.projects.map((p) => {
             const loc = localizeRepo(locale, p.repo, p.title, p.subtitle);
             const last = model.repoLast.get(p.repo);

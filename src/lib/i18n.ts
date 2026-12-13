@@ -93,7 +93,6 @@ export function getMessages(locale: Locale) {
       last30d: (c: number, p: number) => `Last 30d · Courses ${c} · Projects ${p}`,
       less: "Less",
       more: "More",
-      projects: "Projects",
       monthLabel: (monthIdx: number) => EN_MONTHS[monthIdx] || "",
       commitTip: (d: string, n: number) => `${d} · ${n} ${n === 1 ? "commit" : "commits"}`,
       progressAria: (title: string, done: number, total: number) =>
@@ -139,8 +138,8 @@ export function getMessages(locale: Locale) {
 
   return {
     htmlLang: "zh-CN",
-    pageTitle: "自学看板 · CS Five",
-    brandMain: "自学看板",
+    pageTitle: "看板 · CS Five",
+    brandMain: "看板",
     brandSub: "CS Five",
     loading: "加载中…",
     themeAria: "切换浅色或深色主题",
@@ -166,7 +165,6 @@ export function getMessages(locale: Locale) {
     last30d: (c: number, p: number) => `近 30 天 · 课程 ${c} · 项目 ${p}`,
     less: "少",
     more: "多",
-    projects: "项目",
     monthLabel: (monthIdx: number) => `${monthIdx + 1}月`,
     commitTip: (d: string, n: number) => `${d} · ${n} 次提交`,
     progressAria: (title: string, done: number, total: number) =>

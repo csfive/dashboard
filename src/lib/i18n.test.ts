@@ -24,7 +24,7 @@ describe("locale detection and localization", () => {
     );
 
     const zh = getMessages("zh");
-    expect(zh.pageTitle).toBe("自学看板 · CS Five");
+    expect(zh.pageTitle).toBe("看板 · CS Five");
     expect(zh.monthLabel(11)).toBe("12月");
   });
 });
