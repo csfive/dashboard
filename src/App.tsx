@@ -77,6 +77,27 @@ function CourseIcon({ repo, status }: { repo: string; status: Course["status"] }
   }
 }
 
+function ChevronDown() {
+  return (
+    <svg
+      className="cr-chev"
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M3 4.5L6 7.5L9 4.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function HeatGrid({
   days,
   startMs,
@@ -92,6 +113,13 @@ function HeatGrid({
   monthLabel: (monthIdx: number) => string;
   commitTip: (dayStr: string, n: number) => string;
 }) {
+  const [active, setActive] = useState<{
+    key: string;
+    n: number;
+    col: number;
+    row: number;
+  } | null>(null);
+
   const cols: { month: string; cells: ({ key: string; n: number } | null)[] }[] = [];
   let prevMonth = -1;
 
@@ -110,30 +138,71 @@ function HeatGrid({
     cols.push({ month: label, cells });
   }
 
+  const tipAlign =
+    active === null
+      ? "center"
+      : active.col <= 2
+        ? "left"
+        : active.col >= HEAT_WEEKS - 3
+          ? "right"
+          : "center";
+
   return (
-    <div className="heat-wrap" role="img" aria-label={ariaLabel}>
+    <div
+      className="heat-wrap"
+      role="img"
+      aria-label={ariaLabel}
+      onMouseLeave={() => setActive(null)}
+    >
       <div className="heat-months">
         {cols.map((c, i) => (
           <span key={i}>{c.month}</span>
         ))}
       </div>
-      <div className="heat-cols">
-        {cols.map((c, ci) => (
-          <div key={ci} className="heat-col">
-            {c.cells.map((cell, ri) => {
-              if (!cell) return <i key={ri} className="hcell empty" />;
-              const lv =
-                cell.n === 0 ? 0 : cell.n === 1 ? 1 : cell.n <= 3 ? 2 : cell.n <= 6 ? 3 : 4;
-              return (
-                <i
-                  key={ri}
-                  className={"hcell" + (lv ? " l" + lv : "")}
-                  title={commitTip(cell.key, cell.n)}
-                />
-              );
-            })}
+      <div className="heat-body">
+        {active && (
+          <div
+            className={"heat-tip mono " + tipAlign}
+            role="tooltip"
+            style={{
+              left: `${((active.col + 0.5) / HEAT_WEEKS) * 100}%`,
+              top: `${(active.row / 7) * 100}%`,
+            }}
+          >
+            {commitTip(active.key, active.n)}
           </div>
-        ))}
+        )}
+        <div className="heat-cols">
+          {cols.map((c, ci) => (
+            <div key={ci} className="heat-col">
+              {c.cells.map((cell, ri) => {
+                if (!cell) return <i key={ri} className="hcell empty" />;
+                const lv =
+                  cell.n === 0 ? 0 : cell.n === 1 ? 1 : cell.n <= 3 ? 2 : cell.n <= 6 ? 3 : 4;
+                const isActive = active?.key === cell.key;
+                return (
+                  <i
+                    key={ri}
+                    className={"hcell" + (lv ? " l" + lv : "") + (isActive ? " active" : "")}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === "mouse") {
+                        setActive({ key: cell.key, n: cell.n, col: ci, row: ri });
+                      }
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActive((prev) =>
+                        prev?.key === cell.key
+                          ? null
+                          : { key: cell.key, n: cell.n, col: ci, row: ri },
+                      );
+                    }}
+                  />
+                );
+              })}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -210,6 +279,15 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    if (!selectedRepo) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedRepo(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedRepo]);
 
   const model = useMemo(() => {
     if (!commitsData || !coursesData) return null;
@@ -374,17 +452,7 @@ export default function App() {
             const visibleItems = (course.items || []).filter((i) => i.state !== "⏭️");
             const cur = course.current;
             const nextText =
-              course.status === "done"
-                ? t.allDone
-                : cur
-                  ? `${
-                      course.status === "paused"
-                        ? t.pausedAt
-                        : cur.state === "🚧"
-                          ? t.workingOn
-                          : t.nextUp
-                    } · ${cur.label}`
-                  : t.courseStatus(course.status);
+              course.status === "done" ? subtitle : cur ? cur.label : subtitle;
 
             return (
               <Fragment key={course.repo}>
@@ -438,6 +506,7 @@ export default function App() {
                   <div className="cr-frac mono">
                     <b>{course.done}</b>
                     <span>/{course.total}</span>
+                    <ChevronDown />
                   </div>
                 </div>
 
