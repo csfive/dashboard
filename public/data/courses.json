@@ -1,6 +1,6 @@
 {
   "owner": "csfive",
-  "synced_at": "2026-12-13T16:20:11Z",
+  "synced_at": "2026-12-13T16:30:35Z",
   "courses": [
     {
       "repo": "CS50x",
@@ -102,24 +102,17 @@
         {
           "index": "✦",
           "label": "Final Project",
-          "state": "⏸️",
+          "state": "✅",
           "topic_url": "https://cs50.harvard.edu/x/project/",
-          "code": "",
-          "code_url": ""
+          "code": "dashboard",
+          "code_url": "https://github.com/csfive/dashboard"
         }
       ],
-      "done": 10,
+      "done": 11,
       "total": 11,
       "skipped": 1,
-      "current": {
-        "index": "✦",
-        "label": "Final Project",
-        "state": "⏸️",
-        "topic_url": "https://cs50.harvard.edu/x/project/",
-        "code": "",
-        "code_url": ""
-      },
-      "status": "paused"
+      "current": null,
+      "status": "done"
     },
     {
       "repo": "CS50P",
