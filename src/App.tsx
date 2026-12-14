@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import ArrowUpRight from "kubai-icons-react/icons/arrow-up-right";
-import ChevronDownIcon from "kubai-icons-react/icons/chevron-down";
-import Folder from "kubai-icons-react/icons/folder";
-import Languages from "kubai-icons-react/icons/languages";
-import Moon from "kubai-icons-react/icons/moon";
-import Sun from "kubai-icons-react/icons/sun";
-import Terminal from "kubai-icons-react/icons/terminal";
+import ArrowUpRight from "kubai-icons-react/line/icons/arrow-up-right";
+import ChevronDownIcon from "kubai-icons-react/line/icons/chevron-down";
+import Folder from "kubai-icons-react/line/icons/folder";
+import Languages from "kubai-icons-react/line/icons/languages";
+import Moon from "kubai-icons-react/line/icons/moon";
+import Sparkle from "kubai-icons-react/line/icons/sparkle";
+import Sun from "kubai-icons-react/line/icons/sun";
+import Terminal from "kubai-icons-react/line/icons/terminal";
 import {
   Collapsible,
   CollapsiblePanel,
@@ -77,14 +78,11 @@ function CourseIcon({ repo }: { repo: string }) {
       case "missing-semester":
         return (
           <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className="size-full">
-            <path fill="currentColor" opacity=".12" d="M2 3h12v10H2z" />
             <path
-              fill="currentColor"
-              d="M2 2h12v1H2zM1 3h1v10H1zM14 3h1v10h-1zM2 13h12v1H2zM2 5h12v1H2z"
+              className="fill-teal-500 dark:fill-teal-400"
+              d="M6 2h3v1h1v1H9v1h3v3h1V7h1v1h1v3h-1v1h-1v-1h-1v3H3v-3h2V8H3V5h3V4H5V3h1z"
             />
-            <path fill="currentColor" opacity=".55" d="M3 4h1v1H3zM5 4h1v1H5z" />
-            <path fill="var(--success)" d="M4 8h1v1H4zM5 9h1v1H5zM4 10h1v1H4z" />
-            <path fill="var(--warning)" d="M7 10h4v1H7z" />
+            <path fill="#fff" opacity=".25" d="M4 6h5v1H4zM6 3h2v1H6z" />
           </svg>
         );
       case "CS50P":
@@ -111,7 +109,7 @@ function CourseIcon({ repo }: { repo: string }) {
           </svg>
         );
       default:
-        return <Terminal size={24} color="currentColor" trigger="none" />;
+        return <Terminal size={24} strokeWidth={1.75} variant="outline" color="currentColor" trigger="none" />;
     }
   };
 
@@ -150,7 +148,7 @@ function ChevronDown({ open }: { open: boolean }) {
       )}
       aria-hidden="true"
     >
-      <ChevronDownIcon size={14} color="currentColor" trigger="none" />
+      <ChevronDownIcon size={14} strokeWidth={1.75} variant="outline" color="currentColor" trigger="none" />
     </span>
   );
 }
@@ -176,6 +174,30 @@ function statusDotTone(status: Course["status"]) {
     default:
       return "bg-muted-foreground/30";
   }
+}
+
+function itemDotTone(state: CourseItem["state"]) {
+  switch (state) {
+    case "✅":
+      return "bg-success";
+    case "🚧":
+      return "bg-warning";
+    case "⏸️":
+      return "bg-muted-foreground/55";
+    case "⏭️":
+      return "bg-transparent ring-[1.25px] ring-inset ring-muted-foreground/45";
+    default:
+      return "bg-transparent ring-[1.5px] ring-inset ring-muted-foreground/50";
+  }
+}
+
+function formatDate(d: string): string {
+  return d.replace(/-/g, ".");
+}
+
+function formatItemIndex(raw: string | undefined, fallbackIdx: number): string {
+  const value = (raw || String(fallbackIdx)).trim();
+  return /^\d$/.test(value) ? `0${value}` : value;
 }
 
 function segmentTone(state: CourseItem["state"]) {
@@ -265,7 +287,7 @@ function HeatGrid({
               }
               const lv =
                 cell.n === 0 ? 0 : cell.n === 1 ? 1 : cell.n <= 3 ? 2 : cell.n <= 6 ? 3 : 4;
-              const text = commitTip(cell.key, cell.n);
+              const text = commitTip(formatDate(cell.key), cell.n);
               return (
                 <TooltipTrigger
                   key={ri}
@@ -528,16 +550,18 @@ function Dashboard() {
         <div className="flex items-center gap-1 pointer-coarse:gap-3">
           <TooltipTrigger
             type="button"
+            data-kubai-trigger=""
             handle={tipHandle}
             payload={{ text: localeLabel, side: "bottom" }}
             onClick={toggleLocale}
             aria-label={localeLabel}
             className={headerAction}
           >
-            <Languages size={16} color="currentColor" trigger="none" aria-hidden="true" />
+            <Languages size={18} strokeWidth={1.75} variant="outline" color="currentColor" trigger="parent" aria-hidden="true" />
           </TooltipTrigger>
           <TooltipTrigger
             type="button"
+            data-kubai-trigger=""
             handle={tipHandle}
             payload={{ text: t.themeTitle, side: "bottom" }}
             onClick={toggleTheme}
@@ -545,9 +569,9 @@ function Dashboard() {
             className={headerAction}
           >
             {theme === "dark" ? (
-              <Sun size={16} color="currentColor" trigger="none" aria-hidden="true" />
+              <Sun size={18} strokeWidth={1.75} variant="outline" color="currentColor" trigger="parent" aria-hidden="true" />
             ) : (
-              <Moon size={16} color="currentColor" trigger="none" aria-hidden="true" />
+              <Moon size={18} strokeWidth={1.75} variant="outline" color="currentColor" trigger="parent" aria-hidden="true" />
             )}
           </TooltipTrigger>
         </div>
@@ -588,7 +612,7 @@ function Dashboard() {
             const latestDay = model.latestRepoDay[course.repo];
             const nextText = isDone
               ? latestDay
-                ? t.completedOn(latestDay)
+                ? t.completedOn(formatDate(latestDay))
                 : subtitle
               : current?.label ?? subtitle;
 
@@ -618,28 +642,27 @@ function Dashboard() {
                         <span className="font-display text-base leading-snug font-semibold tracking-[-0.015em]">
                           {course.title}
                         </span>
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1.5 text-xs whitespace-nowrap",
-                            isDone
-                              ? "font-medium text-amber-700 dark:text-amber-300"
-                              : "text-muted-foreground",
-                          )}
-                        >
-                          {isDone ? (
-                            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" shapeRendering="crispEdges">
+                        {isDone ? (
+                          <span
+                            className="inline-flex items-center"
+                            title={t.courseStatus(course.status)}
+                            aria-label={t.courseStatus(course.status)}
+                          >
+                            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" shapeRendering="crispEdges">
                               <path fill="#D8890A" d="M0 2h4v1H1v2h1v1h2v1H1V6H0zM10 2h4v4h-1v1h-3V6h2V5h1V3h-3zM6 8h2v3H6zM3 12h8v1H3z" />
                               <path fill="#FBBE24" d="M3 1h8v6h-1v1H9v1H5V8H4V7H3zM5 11h4v1H5z" />
                               <path fill="#FFF3AF" d="M4 2h5v1H5v3H4z" />
                             </svg>
-                          ) : (
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
                             <i
                               aria-hidden="true"
                               className={cn("size-1.5 rounded-full", statusDotTone(course.status))}
                             />
-                          )}
-                          {t.courseStatus(course.status)}
-                        </span>
+                            {t.courseStatus(course.status)}
+                          </span>
+                        )}
                       </div>
                       <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground tabular-nums">
                         {nextText}
@@ -691,7 +714,9 @@ function Dashboard() {
                 <CollapsiblePanel className="px-3 max-[720px]:px-2">
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border py-2.5">
                     <span className="text-xs text-muted-foreground">
-                      {nextText !== subtitle ? subtitle : latestDay && t.latestCommit(latestDay)}
+                      {nextText !== subtitle
+                        ? subtitle
+                        : latestDay && t.latestCommit(formatDate(latestDay))}
                     </span>
                     <div className="flex shrink-0 items-center gap-3.5 whitespace-nowrap text-xs text-muted-foreground">
                       {course.notes_url && (
@@ -705,6 +730,8 @@ function Dashboard() {
                           {t.notes}
                           <ArrowUpRight
                             size={13}
+                            strokeWidth={1.8}
+                            variant="outline"
                             color="currentColor"
                             trigger="parent"
                           />
@@ -722,51 +749,83 @@ function Dashboard() {
                     </div>
                   </div>
 
-                  <ol role="list" className="pb-3 font-sans text-[13px] leading-5 tabular-nums">
+                  <ol
+                    role="list"
+                    className="grid grid-cols-2 gap-x-10 gap-y-0.5 pt-0.5 pb-3.5 font-sans text-[13px] leading-5 tabular-nums max-[720px]:grid-cols-1"
+                  >
                     {course.items.map((item, idx) => {
                       const codeLabel = [t.code, item.label, item.code].filter(Boolean).join(" · ");
+                      const isSkip = item.state === "⏭️";
+                      const idxText = formatItemIndex(item.index, idx);
+                      const isNumericIdx = /^\d+$/.test(idxText);
                       return (
                         <li
                           key={item.index || idx}
                           className={cn(
-                            "grid min-h-8 grid-cols-[28px_minmax(0,1fr)_88px_164px] items-center gap-x-3 pointer-coarse:min-h-11",
-                            "max-[720px]:grid-cols-[24px_minmax(0,1fr)_88px_164px] max-[720px]:gap-x-2 max-[600px]:min-h-11",
-                            locale === "zh"
-                              ? "max-[600px]:grid-cols-[24px_minmax(0,1fr)_3em_44px]"
-                              : "max-[600px]:grid-cols-[24px_minmax(0,1fr)_80px_44px]",
+                            "grid min-h-8 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1.5 pointer-coarse:min-h-10",
+                            isSkip && "opacity-45",
                           )}
                         >
-                          <span className="text-center text-muted-foreground">{item.index || idx}</span>
+                          <span className="inline-flex shrink-0 items-center gap-1.5">
+                            <i
+                              aria-hidden="true"
+                              className={cn("size-1.5 shrink-0 rounded-full", itemDotTone(item.state))}
+                            />
+                            <span className="inline-flex w-4 items-center justify-center font-mono text-[11px] text-muted-foreground">
+                              {isNumericIdx ? (
+                                idxText
+                              ) : (
+                                <Sparkle
+                                  size={12}
+                                  strokeWidth={1.8}
+                                  variant="outline"
+                                  color="currentColor"
+                                  trigger="none"
+                                  aria-hidden="true"
+                                />
+                              )}
+                            </span>
+                          </span>
                           {item.topic_url ? (
                             <a
                               href={item.topic_url}
                               title={item.label}
                               target="_blank"
                               rel="noreferrer"
-                              className="min-w-0 truncate py-1.5 hover:underline max-[600px]:py-3 pointer-coarse:py-3"
+                              className="min-w-0 truncate py-1 text-foreground hover:underline"
                             >
                               {item.label}
                             </a>
                           ) : (
-                            <span title={item.label} className="min-w-0 truncate">
+                            <span title={item.label} className="min-w-0 truncate text-foreground">
                               {item.label}
                             </span>
                           )}
-                          <span className="text-right whitespace-nowrap text-muted-foreground">
-                            {t.itemState(item.state)}
-                          </span>
-                          {item.code_url && (
+                          {item.code_url ? (
                             <a
+                              data-kubai-trigger=""
                               href={item.code_url}
                               aria-label={codeLabel}
                               title={codeLabel}
                               target="_blank"
                               rel="noreferrer"
-                              className="flex min-w-0 items-center gap-1.5 self-stretch rounded-md text-muted-foreground hover:text-foreground max-[600px]:justify-center max-[600px]:hover:bg-accent"
+                              className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-muted-foreground transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
                             >
-                              <Folder size={16} color="currentColor" trigger="none" aria-hidden="true" className="shrink-0" />
-                              <span className="truncate max-[600px]:hidden">{item.code || t.code}</span>
+                              <Folder
+                                size={14}
+                                strokeWidth={1.75}
+                                variant="outline"
+                                color="currentColor"
+                                trigger="parent"
+                                aria-hidden="true"
+                                className="shrink-0"
+                              />
+                              <span>{item.code || t.code}</span>
                             </a>
+                          ) : (
+                            <span className="shrink-0 text-xs text-muted-foreground/75">
+                              {t.itemState(item.state)}
+                            </span>
                           )}
                         </li>
                       );
@@ -842,7 +901,7 @@ function Dashboard() {
           className="inline-flex cursor-default items-baseline gap-1 rounded-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t.syncedLabel}
-          <time className="font-mono" dateTime={commitsData.synced_at}>{localDay(commitsData.synced_at)}</time>
+          <time className="font-mono" dateTime={commitsData.synced_at}>{formatDate(localDay(commitsData.synced_at))}</time>
         </TooltipTrigger>
         <a
           href={`https://github.com/${commitsData.owner}`}
