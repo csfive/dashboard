@@ -19,6 +19,7 @@ import {
   longestStreak,
 } from "./lib/data";
 import type { CommitsPayload, Course, CourseItem, CoursesPayload } from "./lib/data";
+import { Tooltip, TooltipProvider, useTooltip } from "./components/Tooltip";
 import { detectLocale, getMessages } from "./lib/i18n";
 
 const HEAT_WEEKS = 26;
@@ -113,12 +114,7 @@ function HeatGrid({
   monthLabel: (monthIdx: number) => string;
   commitTip: (dayStr: string, n: number) => string;
 }) {
-  const [active, setActive] = useState<{
-    key: string;
-    n: number;
-    col: number;
-    row: number;
-  } | null>(null);
+  const { activeTarget, show, toggle, hide, isRecentTouch } = useTooltip();
 
   const cols: { month: string; cells: ({ key: string; n: number } | null)[] }[] = [];
   let prevMonth = -1;
@@ -138,21 +134,12 @@ function HeatGrid({
     cols.push({ month: label, cells });
   }
 
-  const tipAlign =
-    active === null
-      ? "center"
-      : active.col <= 2
-        ? "left"
-        : active.col >= HEAT_WEEKS - 3
-          ? "right"
-          : "center";
-
   return (
     <div
       className="heat-wrap"
       role="img"
       aria-label={ariaLabel}
-      onMouseLeave={() => setActive(null)}
+      onMouseLeave={() => hide()}
     >
       <div className="heat-months">
         {cols.map((c, i) => (
@@ -161,56 +148,49 @@ function HeatGrid({
           </span>
         ))}
       </div>
-      <div className="heat-body">
-        {active && (
-          <div
-            className={"heat-tip mono " + tipAlign}
-            role="tooltip"
-            style={{
-              left: `${((active.col + 0.5) / HEAT_WEEKS) * 100}%`,
-              top: `${(active.row / 7) * 100}%`,
-            }}
-          >
-            {commitTip(active.key, active.n)}
-          </div>
-        )}
-        <div className="heat-cols">
-          {cols.map((c, ci) => (
-            <div key={ci} className="heat-col">
-              {c.cells.map((cell, ri) => {
-                if (!cell) return <i key={ri} className="hcell empty" />;
-                const lv =
-                  cell.n === 0 ? 0 : cell.n === 1 ? 1 : cell.n <= 3 ? 2 : cell.n <= 6 ? 3 : 4;
-                const isActive = active?.key === cell.key;
-                return (
-                  <i
-                    key={ri}
-                    className={"hcell" + (lv ? " l" + lv : "") + (isActive ? " active" : "")}
-                    onPointerEnter={(e) => {
-                      if (e.pointerType === "mouse") {
-                        setActive({ key: cell.key, n: cell.n, col: ci, row: ri });
-                      }
-                    }}
-                    onClick={(e) => {
+      <div className="heat-cols">
+        {cols.map((c, ci) => (
+          <div key={ci} className="heat-col">
+            {c.cells.map((cell, ri) => {
+              if (!cell) return <i key={ri} className="hcell empty" />;
+              const lv =
+                cell.n === 0 ? 0 : cell.n === 1 ? 1 : cell.n <= 3 ? 2 : cell.n <= 6 ? 3 : 4;
+              const text = commitTip(cell.key, cell.n);
+              const isActive = activeTarget?.dataset.day === cell.key;
+              return (
+                <i
+                  key={ri}
+                  data-day={cell.key}
+                  className={"hcell" + (lv ? " l" + lv : "") + (isActive ? " active" : "")}
+                  onMouseEnter={(e) => {
+                    if (!isRecentTouch()) show(e.currentTarget, text, { mono: true });
+                  }}
+                  onClick={(e) => {
+                    if (isRecentTouch()) {
                       e.stopPropagation();
-                      setActive((prev) =>
-                        prev?.key === cell.key
-                          ? null
-                          : { key: cell.key, n: cell.n, col: ci, row: ri },
-                      );
-                    }}
-                  />
-                );
-              })}
-            </div>
-          ))}
-        </div>
+                      toggle(e.currentTarget, text, { mono: true });
+                    }
+                  }}
+                />
+              );
+            })}
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
 export default function App() {
+  return (
+    <TooltipProvider>
+      <Dashboard />
+    </TooltipProvider>
+  );
+}
+
+function Dashboard() {
+  const { show, hide, isRecentTouch } = useTooltip();
   const [locale, setLocale] = useState(() => {
     if (typeof window !== "undefined") {
       const saved = window.localStorage.getItem("csfive-locale");
@@ -369,10 +349,19 @@ export default function App() {
       : model.commits;
 
   const rhythmDays: Record<string, number> = {};
+  let rhythmLast30 = 0;
   for (const c of rhythmCommits) {
     const d = day(c.date);
     rhythmDays[d] = (rhythmDays[d] || 0) + 1;
+    const age = diffDays(d, model.referenceDay);
+    if (age >= 0 && age < 30) rhythmLast30++;
   }
+
+  const rhythmSummary = selectedCourse
+    ? t.last30dCourse(selectedCourse.title, rhythmLast30)
+    : rhythmScope === "course"
+      ? t.last30dCourses(model.last30Course)
+      : t.last30d(model.last30Course, model.last30Project);
 
   const toggleCourse = (repo: string) => {
     setSelectedRepo((prev) => (prev === repo ? null : repo));
@@ -388,28 +377,30 @@ export default function App() {
           <span>{t.brandSub}</span>
         </div>
         <div className="top-actions">
-          <button
-            className="icon-btn"
-            data-kubai-trigger
-            onClick={toggleLocale}
-            aria-label={locale === "zh" ? "Switch to English" : "切换到中文"}
-            title={locale === "zh" ? "Switch to English" : "切换到中文"}
-          >
-            <Languages size={16} strokeWidth={1.8} color="currentColor" trigger="parent" />
-          </button>
-          <button
-            className="icon-btn"
-            data-kubai-trigger
-            onClick={toggleTheme}
-            aria-label={t.themeAria}
-            title={t.themeTitle}
-          >
-            {theme === "dark" ? (
-              <Sun size={16} color="var(--ink)" trigger="parent" />
-            ) : (
-              <Moon size={16} color="var(--ink)" trigger="parent" />
-            )}
-          </button>
+          <Tooltip content={locale === "zh" ? "Switch to English" : "切换到中文"} side="bottom">
+            <button
+              className="icon-btn"
+              data-kubai-trigger
+              onClick={toggleLocale}
+              aria-label={locale === "zh" ? "Switch to English" : "切换到中文"}
+            >
+              <Languages size={16} strokeWidth={1.8} color="currentColor" trigger="parent" />
+            </button>
+          </Tooltip>
+          <Tooltip content={t.themeTitle} side="bottom">
+            <button
+              className="icon-btn"
+              data-kubai-trigger
+              onClick={toggleTheme}
+              aria-label={t.themeAria}
+            >
+              {theme === "dark" ? (
+                <Sun size={16} color="var(--ink)" trigger="parent" />
+              ) : (
+                <Moon size={16} color="var(--ink)" trigger="parent" />
+              )}
+            </button>
+          </Tooltip>
         </div>
       </header>
 
@@ -491,18 +482,22 @@ export default function App() {
                     <div
                       className="seg-bar"
                       aria-label={t.progressAria(course.title, course.done, course.total)}
+                      onMouseLeave={() => hide()}
                     >
-                      {visibleItems.map((it, idx) => (
-                        <span
-                          key={idx}
-                          className={"seg " + segmentState(it, cur, course.status)}
-                          title={`${it.index ? it.index + " · " : ""}${it.label} · ${t.itemState(it.state)}`}
-                        />
-                      ))}
+                      {visibleItems.map((it, idx) => {
+                        const segTip = `${it.index ? it.index + " · " : ""}${it.label} · ${t.itemState(it.state)}`;
+                        return (
+                          <span
+                            key={idx}
+                            className={"seg " + segmentState(it, cur, course.status)}
+                            onMouseEnter={(e) => {
+                              if (!isRecentTouch()) show(e.currentTarget, segTip);
+                            }}
+                          />
+                        );
+                      })}
                     </div>
-                    <span className="cr-next" title={nextText}>
-                      {nextText}
-                    </span>
+                    <span className="cr-next">{nextText}</span>
                   </div>
 
                   <div className="cr-frac mono">
@@ -648,7 +643,7 @@ export default function App() {
         />
 
         <div className="rhythm-meta">
-          <span className="mono">{t.last30d(model.last30Course, model.last30Project)}</span>
+          <span className="mono">{rhythmSummary}</span>
           <span className="legend" aria-hidden="true">
             {t.less}
             <i className="hcell" />
@@ -663,9 +658,11 @@ export default function App() {
 
       {/* Minimal Footer */}
       <footer className="foot">
-        <span className="foot-sync" title={t.syncedTip(commitsData.synced_at)}>
-          {t.syncedLabel} <span className="mono">{localDay(commitsData.synced_at)}</span>
-        </span>
+        <Tooltip content={t.syncedTip(commitsData.synced_at)} mono tapToToggle>
+          <span className="foot-sync">
+            {t.syncedLabel} <span className="mono">{localDay(commitsData.synced_at)}</span>
+          </span>
+        </Tooltip>
         <a
           className="foot-gh ext-link"
           href={`https://github.com/${commitsData.owner}`}
