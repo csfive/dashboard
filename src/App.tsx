@@ -25,7 +25,6 @@ import {
   currentStreak,
   day,
   dayToUtcMs,
-  diffDays,
   loadCommits,
   loadCourses,
   localDay,
@@ -411,14 +410,15 @@ function Dashboard() {
     const refMs = dayToUtcMs(referenceDay);
     const dowMon = (new Date(refMs).getUTCDay() + 6) % 7;
     const heatStartMs = refMs - dowMon * 86400000 - (HEAT_WEEKS - 1) * 7 * 86400000;
+    const heatStartDay = new Date(heatStartMs).toISOString().slice(0, 10);
 
-    let last30Course = 0;
-    let last30Project = 0;
+    let windowCourse = 0;
+    let windowProject = 0;
     for (const c of commits) {
-      const age = diffDays(day(c.date), referenceDay);
-      if (age >= 0 && age < 30) {
-        if (c.group === "course") last30Course++;
-        else last30Project++;
+      const d = day(c.date);
+      if (d >= heatStartDay && d <= referenceDay) {
+        if (c.group === "course") windowCourse++;
+        else windowProject++;
       }
     }
 
@@ -445,11 +445,12 @@ function Dashboard() {
       referenceDay,
       latestRepoDay,
       heatStartMs,
+      heatStartDay,
       totalDone,
       totalLessons,
       completionPct,
-      last30Course,
-      last30Project,
+      windowCourse,
+      windowProject,
       streak: currentStreak(dayCounts, referenceDay),
       bestStreak: longestStreak(Object.keys(dayCounts).sort()),
     };
@@ -481,19 +482,18 @@ function Dashboard() {
       : model.commits;
 
   const rhythmDays: Record<string, number> = {};
-  let rhythmLast30 = 0;
+  let rhythmWindowCount = 0;
   for (const c of rhythmCommits) {
     const d = day(c.date);
     rhythmDays[d] = (rhythmDays[d] || 0) + 1;
-    const age = diffDays(d, model.referenceDay);
-    if (age >= 0 && age < 30) rhythmLast30++;
+    if (d >= model.heatStartDay && d <= model.referenceDay) rhythmWindowCount++;
   }
 
   const rhythmSummary = selectedCourse
-    ? t.last30dCourse(selectedCourse.title, rhythmLast30)
+    ? t.windowCourse(selectedCourse.title, rhythmWindowCount)
     : rhythmScope === "course"
-      ? t.last30dCourses(model.last30Course)
-      : t.last30d(model.last30Course, model.last30Project);
+      ? t.windowCourses(model.windowCourse)
+      : t.windowAll(model.windowCourse, model.windowProject);
 
   const localeLabel = locale === "zh" ? "Switch to English" : "切换到中文";
 
@@ -819,9 +819,9 @@ function Dashboard() {
           handle={tipHandle}
           payload={{ text: t.syncedTip(commitsData.synced_at), mono: true }}
           closeOnClick={false}
-          className="inline-flex cursor-default items-baseline gap-1.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex cursor-default items-baseline rounded-sm font-mono tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {t.syncedLabel} <span className="font-mono tabular-nums">{localDay(commitsData.synced_at)}</span>
+          {localDay(commitsData.synced_at)}
         </TooltipTrigger>
         <a
           href={`https://github.com/${commitsData.owner}`}

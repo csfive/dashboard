@@ -64,12 +64,11 @@ export function getMessages(locale: Locale) {
       all: "All",
       coursesOnly: "Courses",
       showAll: "Show all",
-      last30d: (c: number, p: number) => `Last 30d · Courses ${c} · Projects ${p}`,
-      last30dCourses: (c: number) => `Last 30d · Courses ${c}`,
-      last30dCourse: (title: string, c: number) => `Last 30d · ${title} ${c}`,
+      windowAll: (c: number, p: number) => `Courses ${c} · Projects ${p}`,
+      windowCourses: (c: number) => `Courses ${c}`,
+      windowCourse: (title: string, c: number) => `${title} ${c}`,
       less: "Less",
       more: "More",
-      syncedLabel: "Synced",
       syncedTip: (iso: string) => {
         const d = new Date(iso);
         return Number.isNaN(d.getTime())
@@ -134,12 +133,11 @@ export function getMessages(locale: Locale) {
     all: "全部",
     coursesOnly: "仅课程",
     showAll: "查看全部",
-    last30d: (c: number, p: number) => `近 30 天 · 课程 ${c} · 项目 ${p}`,
-    last30dCourses: (c: number) => `近 30 天 · 课程 ${c}`,
-    last30dCourse: (title: string, c: number) => `近 30 天 · ${title} ${c}`,
+    windowAll: (c: number, p: number) => `课程 ${c} · 项目 ${p}`,
+    windowCourses: (c: number) => `课程 ${c}`,
+    windowCourse: (title: string, c: number) => `${title} ${c}`,
     less: "少",
     more: "多",
-    syncedLabel: "同步于",
     syncedTip: (iso: string) => {
       const d = new Date(iso);
       return Number.isNaN(d.getTime())
