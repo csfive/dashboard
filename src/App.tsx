@@ -156,7 +156,9 @@ function HeatGrid({
     >
       <div className="heat-months">
         {cols.map((c, i) => (
-          <span key={i}>{c.month}</span>
+          <span key={i} className={i === HEAT_WEEKS - 1 ? "end" : undefined}>
+            {c.month}
+          </span>
         ))}
       </div>
       <div className="heat-body">

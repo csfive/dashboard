@@ -18,8 +18,8 @@
   --surface: #121215;
   --surface-hover: rgba(255, 255, 255, 0.035);
   --ink: #fafafa;
-  --muted: #8b8b95;
-  --faint: #52525b;
+  --muted: #a1a1aa;
+  --faint: #7c7c87;
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.16);
   --track: rgba(255, 255, 255, 0.07);
@@ -39,8 +39,8 @@
   --surface: #f2f2f4;
   --surface-hover: rgba(9, 9, 11, 0.032);
   --ink: #09090b;
-  --muted: #6c6c75;
-  --faint: #9f9fa8;
+  --muted: #52525b;
+  --faint: #6e6e77;
   --line: rgba(9, 9, 11, 0.08);
   --line-strong: rgba(9, 9, 11, 0.16);
   --track: rgba(9, 9, 11, 0.07);
@@ -326,13 +326,13 @@ a {
 }
 
 .course-row {
+  position: relative;
   display: grid;
   grid-template-columns: 196px 1fr 78px;
   gap: 20px;
   align-items: center;
   padding: 13px 12px;
   margin: 0 -12px;
-  border-bottom: 1px solid var(--line);
   border-radius: 10px;
   cursor: pointer;
   transition:
@@ -340,15 +340,36 @@ a {
     opacity 180ms var(--ease-out);
 }
 
+.course-row::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.course-list > .course-row:nth-last-child(2)::after,
+.course-row.open::after,
+.course-row:has(+ .syllabus-wrap + .course-row.open)::after {
+  opacity: 0;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .course-row:hover {
     background: var(--surface-hover);
+  }
+  .course-row:hover::after,
+  .course-row:has(+ .syllabus-wrap + .course-row:hover)::after {
+    opacity: 0;
   }
 }
 
 .course-row.open {
   background: var(--surface);
-  border-bottom-color: transparent;
   border-radius: 10px 10px 0 0;
 }
 
@@ -495,24 +516,20 @@ a {
 .cr-chev {
   margin-left: 8px;
   color: var(--faint);
-  opacity: 0.5;
   flex: none;
   transition:
     transform 200ms var(--ease-out),
-    opacity 150ms ease,
     color 150ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .course-row:hover .cr-chev {
-    opacity: 0.9;
     color: var(--muted);
   }
 }
 
 .course-row.open .cr-chev {
   transform: rotate(180deg);
-  opacity: 0.9;
   color: var(--ink);
 }
 
@@ -523,7 +540,6 @@ a {
   opacity: 0;
   margin: 0 -12px;
   background: var(--surface);
-  border-bottom: 0 solid var(--line);
   border-radius: 0 0 10px 10px;
   pointer-events: none;
   transition:
@@ -534,7 +550,6 @@ a {
 .syllabus-wrap.open {
   grid-template-rows: 1fr;
   opacity: 1;
-  border-bottom-width: 1px;
   pointer-events: auto;
   transition:
     grid-template-rows 220ms var(--ease-out),
@@ -681,7 +696,7 @@ a.syl-name:hover {
 
 .heat-months {
   display: grid;
-  grid-template-columns: repeat(26, 1fr);
+  grid-template-columns: repeat(26, minmax(0, 1fr));
   gap: 6px;
   margin-bottom: 6px;
   font-size: 10.5px;
@@ -691,6 +706,10 @@ a.syl-name:hover {
 
 .heat-months span {
   white-space: nowrap;
+}
+
+.heat-months span.end {
+  justify-self: end;
 }
 
 .heat-body {
@@ -723,7 +742,7 @@ a.syl-name:hover {
 
 .heat-cols {
   display: grid;
-  grid-template-columns: repeat(26, 1fr);
+  grid-template-columns: repeat(26, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -850,6 +869,10 @@ a.syl-name:hover {
     gap: 12px;
     padding: 16px 8px;
     margin: 0 -8px;
+  }
+  .course-row::after {
+    left: 8px;
+    right: 8px;
   }
   .cr-track {
     grid-column: 1 / -1;
