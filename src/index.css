@@ -3,11 +3,9 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
-  --font-display:
-    "Bricolage Grotesque", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC",
-    sans-serif;
+  --font-display: var(--font-sans);
   --font-sans:
-    "Bricolage Grotesque", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Inter", "Noto Sans SC", "PingFang SC", -apple-system, BlinkMacSystemFont,
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-mono:
     "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas,
@@ -144,45 +142,32 @@
 
   body {
     @apply bg-background font-sans text-sm leading-normal text-foreground antialiased;
-    font-feature-settings: "cv11", "ss01";
+    font-variant-numeric: tabular-nums;
     -moz-osx-font-smoothing: grayscale;
   }
 }
 
-/* Tasteful specular sheen on completed course bar hover (compositor-only) */
-.seg-bar-done {
-  position: relative;
-  overflow: hidden;
-  border-radius: 999px;
-}
+@media (prefers-reduced-motion: no-preference) {
+  .completed-segment {
+    transition: filter 180ms ease-out;
+  }
 
-.seg-bar-done::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.55) 50%,
-    transparent 100%
-  );
-  transform: translateX(-110%);
-  opacity: 0;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .group\/row:hover .seg-bar-done::after {
-    opacity: 1;
-    transform: translateX(110%);
-    transition:
-      transform 560ms var(--ease-out),
-      opacity 120ms ease;
+  .voyage-beam {
+    animation: beacon 6s ease-in-out infinite;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .seg-bar-done::after {
-    display: none;
+button:focus-visible .completed-segment {
+  filter: brightness(1.1);
+}
+
+@media (hover: hover) {
+  button:hover .completed-segment {
+    filter: brightness(1.1);
   }
+}
+
+@keyframes beacon {
+  0%, 100% { opacity: .45; }
+  45%, 55% { opacity: 1; }
 }

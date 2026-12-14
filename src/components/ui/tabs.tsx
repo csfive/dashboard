@@ -39,7 +39,7 @@ export function TabsTab({
   return (
     <TabsPrimitive.Tab
       className={cn(
-        "relative flex h-6 shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-md border border-transparent px-2 text-[11.5px] font-medium text-muted-foreground outline-none transition-[color,transform] duration-150 ease-out active:scale-96 focus-visible:ring-2 focus-visible:ring-ring data-active:text-foreground [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground motion-reduce:transition-none motion-reduce:active:scale-100",
+        "relative flex h-6 shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-md border border-transparent px-2 text-xs font-medium text-muted-foreground outline-none transition-[color,transform] duration-150 ease-out active:scale-96 focus-visible:ring-2 focus-visible:ring-ring data-active:text-foreground [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground motion-reduce:transition-none motion-reduce:active:scale-100",
         className,
       )}
       data-slot="tabs-tab"

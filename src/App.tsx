@@ -1,10 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import Code from "kubai-icons-react/icons/code";
-import Cpu from "kubai-icons-react/icons/cpu";
 import Folder from "kubai-icons-react/icons/folder";
-import Gamepad from "kubai-icons-react/icons/gamepad";
-import Moon from "kubai-icons-react/icons/moon";
-import Sun from "kubai-icons-react/icons/sun";
+import Moon from "kubai-icons-react/line/icons/moon";
+import Sun from "kubai-icons-react/line/icons/sun";
 import Terminal from "kubai-icons-react/icons/terminal";
 import ArrowUpRight from "kubai-icons-react/line/icons/arrow-up-right";
 import Languages from "kubai-icons-react/line/icons/languages";
@@ -34,6 +31,7 @@ import {
   type CourseItem,
   type CoursesPayload,
 } from "./lib/data";
+import { Voyage } from "./Voyage";
 import { detectLocale, getMessages } from "./lib/i18n";
 import { cn } from "./lib/utils";
 
@@ -47,59 +45,81 @@ type TipPayload = {
 
 const tipHandle = TooltipCreateHandle<TipPayload>();
 
+const headerAction =
+  "relative inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-foreground/80 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current motion-reduce:transition-none pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5";
+
 function BrandLogo() {
   return (
-    <svg
-      className="block shrink-0 self-center -translate-y-[0.5px]"
-      width="18"
-      height="18"
-      viewBox="8 8 48 48"
-      fill="none"
+    <span
       aria-hidden="true"
-    >
-      <path d="M27 11 L43 11 A18 28 0 0 1 43 39 L27 39 Z" fill="currentColor" />
-      <path d="M12 39 L23 19 L23 39 Z" fill="currentColor" />
-      <path d="M10 44 L54 44 L46 54 L18 54 Z" fill="currentColor" />
-    </svg>
+      className="-mx-[3px] size-6 shrink-0 bg-success-foreground"
+      style={{ mask: "url('/logo.svg') center / contain no-repeat" }}
+    />
   );
 }
 
-function CourseIcon({ repo, status }: { repo: string; status: Course["status"] }) {
-  const isDone = status === "done";
-  const color = isDone
-    ? "var(--success)"
-    : status === "in-progress"
-      ? "var(--warning)"
-      : "var(--muted-foreground)";
-
-  const props = { size: isDone ? 18 : 22, color, trigger: "parent" as const };
-  let icon;
-  switch (repo) {
-    case "CS50x":
-      icon = <Cpu {...props} />;
-      break;
-    case "CS50P":
-      icon = <Code {...props} />;
-      break;
-    case "CS50-2D":
-      icon = <Gamepad {...props} />;
-      break;
-    case "missing-semester":
-    default:
-      icon = <Terminal {...props} />;
-      break;
-  }
+function CourseIcon({ repo }: { repo: string }) {
+  const renderPixelIcon = () => {
+    switch (repo) {
+      case "CS50-2D":
+        return (
+          <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className="size-full">
+            <path
+              fill="currentColor"
+              d="M3 4h10v1h1v1h1v4h-1v2h-1v1h-2v-1h-1v-1H6v1H5v1H3v-1H2v-2H1V6h1V5h1z"
+            />
+            <path fill="var(--background)" d="M4 6h1v3H4zM3 7h3v1H3z" />
+            <path fill="var(--success)" d="M12 6h1v1h-1z" />
+            <path fill="var(--warning)" d="M10 8h1v1h-1z" />
+          </svg>
+        );
+      case "missing-semester":
+        return (
+          <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className="size-full">
+            <path fill="currentColor" opacity=".12" d="M2 3h12v10H2z" />
+            <path
+              fill="currentColor"
+              d="M2 2h12v1H2zM1 3h1v10H1zM14 3h1v10h-1zM2 13h12v1H2zM2 5h12v1H2z"
+            />
+            <path fill="currentColor" opacity=".55" d="M3 4h1v1H3zM5 4h1v1H5z" />
+            <path fill="var(--success)" d="M4 8h1v1H4zM5 9h1v1H5zM4 10h1v1H4z" />
+            <path fill="var(--warning)" d="M7 10h4v1H7z" />
+          </svg>
+        );
+      case "CS50P":
+        return (
+          <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className="size-full">
+            <path
+              className="fill-emerald-600 dark:fill-emerald-400"
+              d="M9 3h4v3H9zM5 4h4v2H5zM4 5h2v4H4zM5 8h6v2H5zM10 9h2v4h-2zM3 12h8v2H3zM2 13h1v1H2z"
+            />
+            <path fill="var(--background)" d="M11 4h1v1h-1z" />
+            <path fill="var(--warning)" d="M13 4h2v1h-2z" />
+          </svg>
+        );
+      case "CS50x":
+        return (
+          <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className="size-full">
+            <path
+              className="fill-amber-400 dark:fill-amber-300"
+              d="M7 2h4v1h1v4h-1v1h1v4h-1v1H4v-1H3V9H2V7h2v1h1V7h1V3h1z"
+            />
+            <path className="fill-amber-600/35 dark:fill-amber-500/35" d="M5 9h4v2H5z" />
+            <path fill="var(--background)" d="M10 4h1v1h-1z" />
+            <path className="fill-amber-600 dark:fill-amber-500" d="M12 5h3v1h-1v1h-2z" />
+          </svg>
+        );
+      default:
+        return <Terminal size={24} color="currentColor" trigger="none" />;
+    }
+  };
 
   return (
     <span
-      className={cn(
-        "inline-flex size-7 shrink-0 items-center justify-center rounded-lg",
-        isDone &&
-          "bg-success/10 ring-1 ring-success/25 shadow-[0_0_12px_-3px_var(--success)]",
-      )}
+      className="inline-flex size-7 shrink-0 items-center justify-center text-foreground/75 max-[720px]:size-6"
       aria-hidden="true"
     >
-      {icon}
+      {renderPixelIcon()}
     </span>
   );
 }
@@ -123,8 +143,8 @@ function ChevronDown({ open }: { open: boolean }) {
   return (
     <svg
       className={cn(
-        "ml-2 shrink-0 text-muted-foreground/55 transition-[transform,color] duration-200 ease-out motion-reduce:transition-none",
-        "[@media(hover:hover)_and_(pointer:fine)]:group-hover/row:text-muted-foreground",
+        "ml-2 shrink-0 text-muted-foreground transition-[transform,color] duration-200 ease-out motion-reduce:transition-none",
+        "[@media(hover:hover)_and_(pointer:fine)]:group-hover/row:text-foreground",
         open && "rotate-180 text-foreground",
       )}
       width="12"
@@ -134,7 +154,7 @@ function ChevronDown({ open }: { open: boolean }) {
       aria-hidden="true"
     >
       <path
-        d="M3 4.5L6 7.5L9 4.5"
+        d="M2 4L6 8L10 4"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
@@ -144,46 +164,36 @@ function ChevronDown({ open }: { open: boolean }) {
   );
 }
 
-function segmentState(
-  item: CourseItem,
-  current: CourseItem | null,
-  courseStatus: Course["status"],
-): "done" | "active" | "paused" | "todo" {
-  if (item.state === "✅") return "done";
-  if (item.state === "🚧") return "active";
-  if (item.state === "⏸️") return "paused";
-  if (current && item.label === current.label && item.index === current.index) {
-    if (courseStatus === "in-progress") return "active";
-    if (courseStatus === "paused") return "paused";
+function chapterState(item: CourseItem, course: Course): CourseItem["state"] {
+  const { current, status } = course;
+  if (item.state !== "⬜" || current?.index !== item.index || current.label !== item.label) {
+    return item.state;
   }
-  return "todo";
+  if (status === "in-progress") return "🚧";
+  if (status === "paused") return "⏸️";
+  return item.state;
 }
 
-function dotTone(state: string) {
-  switch (state) {
-    case "done":
-      return "bg-success";
+function statusDotTone(status: Course["status"]) {
+  switch (status) {
     case "in-progress":
-    case "active":
       return "bg-warning";
     case "paused":
       return "bg-muted-foreground/55";
-    case "todo":
-      return "bg-transparent shadow-[inset_0_0_0_1.2px_var(--input)]";
-    case "skip":
-      return "bg-transparent shadow-[inset_0_0_0_1px_var(--border)]";
+    case "done":
+      return "bg-success";
     default:
-      return "bg-muted";
+      return "bg-muted-foreground/30";
   }
 }
 
-function segmentTone(state: "done" | "active" | "paused" | "todo") {
+function segmentTone(state: CourseItem["state"]) {
   switch (state) {
-    case "done":
+    case "✅":
       return "bg-success";
-    case "active":
+    case "🚧":
       return "bg-warning";
-    case "paused":
+    case "⏸️":
       return "bg-muted-foreground/35";
     default:
       return "bg-black/[0.07] dark:bg-white/[0.07]";
@@ -232,12 +242,18 @@ function HeatGrid({
   }
 
   return (
-    <div className="w-full" role="img" aria-label={ariaLabel}>
-      <div className="mb-1.5 grid grid-cols-[repeat(26,minmax(0,1fr))] gap-1.5 font-mono text-[10.5px] text-muted-foreground/65 max-[720px]:gap-0.5 max-[720px]:text-[9px]">
+    <div className="w-full" role="group" aria-label={ariaLabel}>
+      <div className="mb-1.5 grid grid-cols-[repeat(26,minmax(0,1fr))] gap-1.5 text-xs text-muted-foreground tabular-nums max-[720px]:gap-0.5 max-[720px]:text-[11px]">
         {cols.map((c, i) => (
           <span
             key={i}
-            className={cn("whitespace-nowrap", i === HEAT_WEEKS - 1 && "justify-self-end")}
+            className={cn(
+              "whitespace-nowrap",
+              i >= HEAT_WEEKS - 2 && "justify-self-end",
+              i === 0 && cols[1]?.month && "invisible",
+              i === 0 && cols[2]?.month && "max-[440px]:invisible",
+              i === HEAT_WEEKS - 1 && cols[i - 4]?.month && "max-[440px]:invisible",
+            )}
           >
             {c.month}
           </span>
@@ -252,7 +268,7 @@ function HeatGrid({
                   <span
                     key={ri}
                     aria-hidden="true"
-                    className="block aspect-square w-full rounded-[3.5px] bg-transparent max-[720px]:rounded-[2px]"
+                    className="block aspect-square w-full rounded-[3px] bg-transparent max-[720px]:rounded-[2px]"
                   />
                 );
               }
@@ -268,7 +284,7 @@ function HeatGrid({
                   closeOnClick={false}
                   aria-label={text}
                   className={cn(
-                    "block aspect-square w-full cursor-default rounded-[3.5px] transition-colors duration-200 ease-out motion-reduce:duration-150 max-[720px]:rounded-[2px]",
+                    "block aspect-square w-full cursor-default rounded-[3px] transition-colors duration-150 ease-out max-[720px]:rounded-[2px] motion-reduce:duration-0",
                     "focus-visible:outline-[1.5px] focus-visible:outline-offset-[1px] focus-visible:outline-foreground",
                     "data-popup-open:outline-[1.5px] data-popup-open:outline-offset-[1px] data-popup-open:outline-foreground",
                     "[@media(hover:hover)_and_(pointer:fine)]:hover:outline-[1.5px] [@media(hover:hover)_and_(pointer:fine)]:hover:outline-offset-[1px] [@media(hover:hover)_and_(pointer:fine)]:hover:outline-foreground",
@@ -294,7 +310,7 @@ export default function App() {
             <TooltipPopup
               side={payload.side ?? "top"}
               sideOffset={6}
-              className={payload.mono ? "font-mono text-[11px] tabular-nums" : "text-[11.5px]"}
+              className={payload.mono ? "font-mono text-xs tabular-nums" : "text-xs"}
             >
               {payload.text}
             </TooltipPopup>
@@ -308,8 +324,12 @@ export default function App() {
 function Dashboard() {
   const [locale, setLocale] = useState(() => {
     if (typeof window !== "undefined") {
-      const saved = window.localStorage.getItem("csfive-locale");
-      if (saved === "zh" || saved === "en") return saved;
+      try {
+        const saved = window.localStorage.getItem("csfive-locale");
+        if (saved === "zh" || saved === "en") return saved;
+      } catch {
+        // ignore storage errors
+      }
     }
     return detectLocale();
   });
@@ -432,7 +452,14 @@ function Dashboard() {
 
     const courses = allEntries
       .filter((c) => c.group === "course")
-      .sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
+      .sort((a, b) => statusOrder[a.status] - statusOrder[b.status])
+      .map((course) => ({
+        ...course,
+        items: (course.items ?? []).map((item) => ({
+          ...item,
+          state: chapterState(item, course),
+        })),
+      }));
 
     const totalDone = courses.reduce((sum, c) => sum + c.done, 0);
     const totalLessons = courses.reduce((sum, c) => sum + c.total, 0);
@@ -441,7 +468,6 @@ function Dashboard() {
     return {
       commits,
       courses,
-      syncedDay,
       referenceDay,
       latestRepoDay,
       heatStartMs,
@@ -458,14 +484,14 @@ function Dashboard() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[740px] px-6 py-24 text-center text-[13px] text-muted-foreground">
+      <div className="mx-auto max-w-[780px] px-6 py-24 text-center text-[13px] text-muted-foreground">
         {error}
       </div>
     );
   }
   if (!model || !commitsData) {
     return (
-      <div className="mx-auto max-w-[740px] px-6 py-24 text-center text-[13px] text-muted-foreground">
+      <div className="mx-auto max-w-[780px] px-6 py-24 text-center text-[13px] text-muted-foreground">
         {t.loading}
       </div>
     );
@@ -490,95 +516,75 @@ function Dashboard() {
   }
 
   const rhythmSummary = selectedCourse
-    ? t.windowCourse(selectedCourse.title, rhythmWindowCount)
-    : rhythmScope === "course"
-      ? t.windowCourses(model.windowCourse)
-      : t.windowAll(model.windowCourse, model.windowProject);
+    ? [{ label: selectedCourse.title, count: rhythmWindowCount }]
+    : [
+        { label: t.courseCommits, count: model.windowCourse },
+        ...(rhythmScope === "all" ? [{ label: t.projectCommits, count: model.windowProject }] : []),
+      ];
 
   const localeLabel = locale === "zh" ? "Switch to English" : "切换到中文";
 
   return (
-    <div className="mx-auto max-w-[740px] px-6 pt-6 pb-8 max-[720px]:px-[18px] max-[720px]:pt-6 max-[720px]:pb-10">
+    <div className="mx-auto max-w-[780px] px-6 pt-10 pb-12 max-[720px]:px-[18px] max-[720px]:pt-6 max-[720px]:pb-10">
       {/* Header */}
       <header className="flex items-center justify-between gap-4">
-        <div className="flex items-baseline gap-2.5">
+        <div className="flex items-center gap-2 whitespace-nowrap">
           <BrandLogo />
-          <strong className="font-display text-lg font-semibold leading-none tracking-[-0.02em] text-foreground">
+          <strong className="font-display text-xl font-bold leading-none tracking-[-0.02em] text-foreground">
             {t.brandMain}
           </strong>
-          <span className="text-xs leading-none text-muted-foreground/70">{t.brandSub}</span>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 pointer-coarse:gap-3">
           <TooltipTrigger
             type="button"
             handle={tipHandle}
             payload={{ text: localeLabel, side: "bottom" }}
-            data-kubai-trigger=""
             onClick={toggleLocale}
             aria-label={localeLabel}
-            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out active:scale-96 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:active:scale-100 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
+            className={headerAction}
           >
-            <Languages size={16} strokeWidth={1.8} color="currentColor" trigger="parent" />
+            <Languages size={16} strokeWidth={1.75} color="currentColor" trigger="none" aria-hidden="true" />
           </TooltipTrigger>
           <TooltipTrigger
             type="button"
             handle={tipHandle}
             payload={{ text: t.themeTitle, side: "bottom" }}
-            data-kubai-trigger=""
             onClick={toggleTheme}
             aria-label={t.themeAria}
-            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out active:scale-96 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:active:scale-100 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
+            className={headerAction}
           >
             {theme === "dark" ? (
-              <Sun size={16} color="var(--foreground)" trigger="parent" />
+              <Sun size={16} strokeWidth={1.75} color="currentColor" trigger="none" aria-hidden="true" />
             ) : (
-              <Moon size={16} color="var(--foreground)" trigger="parent" />
+              <Moon size={16} strokeWidth={1.75} color="currentColor" trigger="none" aria-hidden="true" />
             )}
           </TooltipTrigger>
         </div>
       </header>
 
-      {/* Hero Focal Point */}
-      <section className="pt-6 pb-4.5 max-[720px]:pt-7" aria-label={t.overviewAria}>
-        <div className="mb-3.5 flex items-end justify-between gap-6 max-[720px]:flex-col max-[720px]:items-start max-[720px]:gap-3.5">
-          <div className="flex items-baseline gap-0.5 leading-[0.88]">
-            <span className="font-display text-[clamp(44px,6vw,56px)] font-bold tracking-[-0.045em] text-foreground tabular-nums">
-              {model.completionPct}
-            </span>
-            <em className="font-display text-xl font-medium not-italic text-muted-foreground/60">
-              %
-            </em>
-          </div>
-          <div className="flex flex-wrap items-center gap-4 pb-1">
-            <div className="flex items-baseline gap-[5px]">
-              <b className="font-mono text-[15px] font-medium text-foreground tabular-nums">
-                {model.totalDone}/{model.totalLessons}
-              </b>
-              <span className="text-xs text-muted-foreground">{t.lessons}</span>
-            </div>
-            <i className="h-3.5 w-px bg-border" />
-            <div className="flex items-baseline gap-[5px]">
-              <b className="font-mono text-[15px] font-medium text-foreground tabular-nums">
-                {model.streak}
-              </b>
-              <span className="text-xs text-muted-foreground">{t.streakDays}</span>
-            </div>
-            <i className="h-3.5 w-px bg-border" />
-            <div className="flex items-baseline gap-[5px]">
-              <b className="font-mono text-[15px] font-medium text-foreground tabular-nums">
-                {model.bestStreak}
-              </b>
-              <span className="text-xs text-muted-foreground">{t.bestDays}</span>
-            </div>
-          </div>
+      <section
+        aria-label={t.overviewAria}
+        className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-12 py-12 max-[640px]:gap-5 max-[640px]:py-8"
+      >
+        <div className="min-w-0 tabular-nums">
+          <p className="font-display text-[clamp(38px,11vw,60px)] leading-none font-bold tracking-[-0.035em]">
+            {model.completionPct}<span className="ml-[0.1em] text-[0.52em] font-medium tracking-normal text-foreground/70">%</span>
+          </p>
+          <p className="mt-2.5 text-sm font-medium max-[640px]:mt-2">
+            {t.chapters(model.totalDone, model.totalLessons)}
+          </p>
+          <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[13px] text-balance text-muted-foreground max-[640px]:text-xs">
+            <span>{t.streak(model.streak)}</span>
+            <span>{t.best(model.bestStreak)}</span>
+          </p>
         </div>
-        <div className="relative h-0.5 w-full overflow-hidden bg-border" aria-hidden="true">
-          <span className="block h-full bg-success" style={{ width: `${model.completionPct}%` }} />
+        <div className="min-w-0 w-full max-w-[460px] justify-self-end">
+          <Voyage progress={model.completionPct} />
         </div>
       </section>
 
-      {/* Single-Column Course Rows */}
-      <section className="pt-1" aria-label={t.coursesAria}>
+      <section aria-label={t.coursesAria}>
+        <h2 className="mb-2.5 font-display text-sm font-semibold text-foreground/90">{t.coursesAria}</h2>
         <div>
           {model.courses.map((course) => {
             const subtitle =
@@ -586,16 +592,14 @@ function Dashboard() {
             const open = selectedRepo === course.repo;
             const dimmed = Boolean(selectedRepo && !open);
             const isDone = course.status === "done";
-            const visibleItems = (course.items || []).filter((i) => i.state !== "⏭️");
-            const cur = course.current;
-            const completedDay = model.latestRepoDay[course.repo];
+            const visibleItems = course.items.filter((item) => item.state !== "⏭️");
+            const current = visibleItems.find((item) => item.state === "🚧" || item.state === "⏸️");
+            const latestDay = model.latestRepoDay[course.repo];
             const nextText = isDone
-              ? completedDay
-                ? t.completedOn(completedDay)
+              ? latestDay
+                ? t.completedOn(latestDay)
                 : subtitle
-              : cur
-                ? cur.label
-                : subtitle;
+              : current?.label ?? subtitle;
 
             return (
               <Collapsible
@@ -603,37 +607,58 @@ function Dashboard() {
                 open={open}
                 onOpenChange={(nextOpen) => setSelectedRepo(nextOpen ? course.repo : null)}
                 className={cn(
-                  "-mx-3 rounded-[10px] border-b border-border transition-[background-color,box-shadow,border-color,opacity] duration-200 ease-out motion-reduce:transition-none max-[720px]:-mx-2",
-                  open && "border-b-transparent bg-card ring-1 ring-border",
-                  dimmed && "opacity-55",
+                  "-mx-3 rounded-lg transition-colors duration-150 max-[720px]:-mx-2 not-last:after:mx-3 not-last:after:block not-last:after:h-px not-last:after:bg-border/50 max-[720px]:not-last:after:mx-2",
+                  open && "bg-card",
+                  dimmed && "opacity-75",
                 )}
               >
                 <CollapsibleTrigger
                   type="button"
-                  data-kubai-trigger=""
                   className={cn(
-                    "group/row grid w-full cursor-pointer grid-cols-[196px_1fr_78px] items-center gap-5 rounded-[10px] px-3 py-[13px] text-left transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    "max-[720px]:grid-cols-[1fr_auto] max-[720px]:gap-3 max-[720px]:px-2 max-[720px]:py-4",
-                    !open && "[@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent",
-                    open && "rounded-b-none",
+                    "group/row grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_36%_auto] items-center gap-x-6 rounded-lg px-3 py-3.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "max-[720px]:gap-x-4 max-[720px]:px-2 max-[600px]:grid-cols-[minmax(0,1fr)_auto] max-[600px]:gap-x-2",
+                    !open && "hover:bg-accent",
                   )}
                 >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <CourseIcon repo={course.repo} status={course.status} />
-                    <div className="grid min-w-0 grid-rows-[22px_18px] items-center gap-[3px]">
-                      <span className="truncate font-display text-[15px] font-semibold leading-[22px] tracking-[-0.015em] text-foreground">
-                        {course.title}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 text-xs leading-[18px] text-muted-foreground">
-                        <i className={cn("size-1.5 shrink-0 rounded-full", dotTone(course.status))} />
-                        {t.courseStatus(course.status)}
-                      </span>
+                  <div className="flex min-w-0 items-center gap-3 max-[720px]:gap-2">
+                    <CourseIcon repo={course.repo} />
+                    <div className="min-w-0 [overflow-wrap:anywhere]">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="font-display text-base leading-snug font-semibold tracking-[-0.015em]">
+                          {course.title}
+                        </span>
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1.5 text-xs whitespace-nowrap",
+                            isDone
+                              ? "font-medium text-amber-700 dark:text-amber-300"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          {isDone ? (
+                            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" shapeRendering="crispEdges">
+                              <path fill="#D8890A" d="M0 2h4v1H1v2h1v1h2v1H1V6H0zM10 2h4v4h-1v1h-3V6h2V5h1V3h-3zM6 8h2v3H6zM3 12h8v1H3z" />
+                              <path fill="#FBBE24" d="M3 1h8v6h-1v1H9v1H5V8H4V7H3zM5 11h4v1H5z" />
+                              <path fill="#FFF3AF" d="M4 2h5v1H5v3H4z" />
+                            </svg>
+                          ) : (
+                            <i
+                              aria-hidden="true"
+                              className={cn("size-1.5 rounded-full", statusDotTone(course.status))}
+                            />
+                          )}
+                          {t.courseStatus(course.status)}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground tabular-nums">
+                        {nextText}
+                      </p>
                     </div>
                   </div>
 
-                  <div className="grid min-w-0 grid-rows-[22px_18px] items-center gap-[3px] max-[720px]:col-span-full max-[720px]:order-3 max-[720px]:grid-rows-[auto_auto] max-[720px]:gap-1.5">
+                  <div className="min-w-0 max-[600px]:order-last max-[600px]:col-span-full max-[600px]:mt-1.5 max-[600px]:pl-8">
                     <div
-                      className={cn("flex h-[5px] w-full gap-1", isDone && "seg-bar-done")}
+                      className="flex h-4 w-full items-center gap-[3px]"
                       aria-label={t.progressAria(course.title, course.done, course.total)}
                     >
                       {visibleItems.map((it, idx) => {
@@ -645,36 +670,39 @@ function Dashboard() {
                             handle={tipHandle}
                             payload={{ text: segTip }}
                             className={cn(
-                              "flex-1 rounded-full",
-                              segmentTone(segmentState(it, cur, course.status)),
+                              "h-2.5 flex-1 rounded-[1px] max-[720px]:h-2",
+                              isDone && "completed-segment",
+                              segmentTone(it.state),
                             )}
                           />
                         );
                       })}
                     </div>
-                    <span
-                      className={cn(
-                        "truncate text-xs leading-[18px] text-muted-foreground",
-                        isDone && "tabular-nums",
-                      )}
-                    >
-                      {nextText}
-                    </span>
                   </div>
 
-                  <div className="inline-flex items-center justify-end whitespace-nowrap font-mono text-sm tabular-nums">
-                    <b className={cn("font-medium", isDone ? "text-success" : "text-foreground")}>
-                      {course.done}
-                    </b>
-                    <span className="text-[12.5px] text-muted-foreground/60">/{course.total}</span>
+                  <div className="flex items-center gap-2 whitespace-nowrap font-sans tabular-nums max-[720px]:gap-0">
+                    <span className="grid grid-cols-[auto_12px_18px] items-baseline text-xs leading-none text-muted-foreground">
+                      <b
+                        className={cn(
+                          "min-w-[2ch] text-right text-base leading-none font-semibold",
+                          isDone ? "text-success-foreground" : "text-foreground",
+                        )}
+                      >
+                        {course.done}
+                      </b>
+                      <span className="text-center text-muted-foreground/85">/</span>
+                      <span>{course.total}</span>
+                    </span>
                     <ChevronDown open={open} />
                   </div>
                 </CollapsibleTrigger>
 
-                <CollapsiblePanel className="px-4 max-[720px]:px-3">
-                  <div className="flex items-center justify-between gap-3 border-t border-border py-2.5">
-                    <span className="text-xs text-muted-foreground">{subtitle}</span>
-                    <div className="flex items-center gap-3.5 text-xs text-muted-foreground">
+                <CollapsiblePanel className="px-3 max-[720px]:px-2">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border py-2.5">
+                    <span className="text-xs text-muted-foreground">
+                      {nextText !== subtitle ? subtitle : latestDay && t.latestCommit(latestDay)}
+                    </span>
+                    <div className="flex shrink-0 items-center gap-3.5 whitespace-nowrap text-xs text-muted-foreground">
                       {course.notes_url && (
                         <a
                           data-kubai-trigger=""
@@ -704,58 +732,56 @@ function Dashboard() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-x-7 gap-y-1 pb-3.5 max-[720px]:grid-cols-1">
-                    {(course.items || []).map((item, idx) => {
-                      const st =
-                        item.state === "⏭️"
-                          ? "skip"
-                          : segmentState(item, course.current, course.status);
+                  <ol role="list" className="pb-3 font-sans text-[13px] leading-5 tabular-nums">
+                    {course.items.map((item, idx) => {
+                      const codeLabel = [t.code, item.label, item.code].filter(Boolean).join(" · ");
                       return (
-                        <div
-                          key={idx}
+                        <li
+                          key={item.index || idx}
                           className={cn(
-                            "flex min-w-0 items-center gap-2 py-[3px] text-[12.5px]",
-                            st === "skip" && "opacity-45",
+                            "grid min-h-8 grid-cols-[28px_minmax(0,1fr)_88px_164px] items-center gap-x-3 pointer-coarse:min-h-11",
+                            "max-[720px]:grid-cols-[24px_minmax(0,1fr)_88px_164px] max-[720px]:gap-x-2 max-[600px]:min-h-11",
+                            locale === "zh"
+                              ? "max-[600px]:grid-cols-[24px_minmax(0,1fr)_3em_44px]"
+                              : "max-[600px]:grid-cols-[24px_minmax(0,1fr)_80px_44px]",
                           )}
                         >
-                          <i className={cn("size-1.5 shrink-0 rounded-full", dotTone(st))} />
-                          <span className="w-[18px] shrink-0 text-right font-mono text-[11px] text-muted-foreground/65 tabular-nums">
-                            {item.index || idx}
-                          </span>
+                          <span className="text-center text-muted-foreground">{item.index || idx}</span>
                           {item.topic_url ? (
                             <a
                               href={item.topic_url}
+                              title={item.label}
                               target="_blank"
                               rel="noreferrer"
-                              className="min-w-0 flex-1 truncate text-foreground transition-opacity duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-75"
+                              className="min-w-0 truncate py-1.5 hover:underline max-[600px]:py-3 pointer-coarse:py-3"
                             >
                               {item.label}
                             </a>
                           ) : (
-                            <span className="min-w-0 flex-1 truncate text-foreground">
+                            <span title={item.label} className="min-w-0 truncate">
                               {item.label}
                             </span>
                           )}
-                          {item.code_url ? (
+                          <span className="text-right whitespace-nowrap text-muted-foreground">
+                            {t.itemState(item.state)}
+                          </span>
+                          {item.code_url && (
                             <a
-                              data-kubai-trigger=""
                               href={item.code_url}
+                              aria-label={codeLabel}
+                              title={codeLabel}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex shrink-0 items-center gap-[5px] font-mono text-[11px] text-muted-foreground transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
+                              className="flex min-w-0 items-center gap-1.5 self-stretch rounded-md text-muted-foreground hover:text-foreground max-[600px]:justify-center max-[600px]:hover:bg-accent"
                             >
-                              <Folder size={14} color="currentColor" trigger="parent" />
-                              {item.code}
+                              <Folder size={16} color="currentColor" trigger="none" aria-hidden="true" className="shrink-0" />
+                              <span className="truncate max-[600px]:hidden">{item.code || t.code}</span>
                             </a>
-                          ) : (
-                            <span className="shrink-0 text-[11px] text-muted-foreground/65">
-                              {t.itemState(item.state)}
-                            </span>
                           )}
-                        </div>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ol>
                 </CollapsiblePanel>
               </Collapsible>
             );
@@ -763,13 +789,11 @@ function Dashboard() {
         </div>
       </section>
 
-      {/* Quiet Full-Width Rhythm */}
-      <section className="pt-[22px]" aria-label={t.rhythmAria}>
-        <div className="mb-2.5 flex items-center justify-between gap-3">
-          <span className="text-[11.5px] font-medium tracking-[0.06em] text-muted-foreground/70">
+      <section className="pt-12 max-[720px]:pt-9" aria-label={t.rhythmAria}>
+        <div className="mb-3.5 flex items-center justify-between gap-3">
+          <h2 className="min-w-0 font-display text-sm font-semibold text-foreground/90">
             {t.rhythmTitle}
-            {selectedCourse ? ` · ${selectedCourse.title}` : ""}
-          </span>
+          </h2>
           {!selectedCourse ? (
             <Tabs
               value={rhythmScope}
@@ -784,7 +808,7 @@ function Dashboard() {
             <button
               type="button"
               onClick={() => setSelectedRepo(null)}
-              className="cursor-pointer rounded-md px-1.5 py-0.5 text-[11.5px] text-muted-foreground transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
+              className="shrink-0 cursor-pointer rounded-md px-1.5 py-0.5 text-xs text-muted-foreground transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
             >
               {t.showAll}
             </button>
@@ -800,12 +824,18 @@ function Dashboard() {
           commitTip={t.commitTip}
         />
 
-        <div className="mt-2.5 flex items-center justify-between gap-3 text-[11.5px] text-muted-foreground/70 max-[720px]:flex-col max-[720px]:items-start max-[720px]:gap-2">
-          <span className="font-mono tabular-nums">{rhythmSummary}</span>
-          <span className="inline-flex items-center gap-1 text-[10.5px]" aria-hidden="true">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
+            {rhythmSummary.map(({ label, count }) => (
+              <span key={label} className="[overflow-wrap:anywhere]">
+                {label}{" "}<b className="font-medium text-foreground/85">{count}</b>
+              </span>
+            ))}
+          </div>
+          <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-xs" aria-hidden="true">
             {t.less}
             {HEAT_CELL_BG.map((bg, i) => (
-              <i key={i} className={cn("block size-[9px] rounded-[2px]", bg)} />
+              <i key={i} className={cn("block size-2.5 rounded-[2px]", bg)} />
             ))}
             {t.more}
           </span>
@@ -813,15 +843,16 @@ function Dashboard() {
       </section>
 
       {/* Minimal Footer */}
-      <footer className="mt-[22px] flex items-center justify-between gap-4 border-t border-border pt-3.5 text-xs leading-none text-muted-foreground/70">
+      <footer className="mt-10 flex items-center justify-between gap-4 border-t border-border pt-4 text-xs leading-none text-muted-foreground">
         <TooltipTrigger
           type="button"
           handle={tipHandle}
           payload={{ text: t.syncedTip(commitsData.synced_at), mono: true }}
           closeOnClick={false}
-          className="inline-flex cursor-default items-baseline rounded-sm font-mono tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex cursor-default items-baseline gap-1 rounded-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {localDay(commitsData.synced_at)}
+          {t.syncedLabel}
+          <time className="font-mono" dateTime={commitsData.synced_at}>{localDay(commitsData.synced_at)}</time>
         </TooltipTrigger>
         <a
           href={`https://github.com/${commitsData.owner}`}

@@ -43,32 +43,33 @@ export function getMessages(locale: Locale) {
   if (locale === "en") {
     return {
       htmlLang: "en",
-      pageTitle: "Dashboard · CS Five",
-      brandMain: "Dashboard",
-      brandSub: "CS Five",
+      pageTitle: "CS Five · Dashboard",
+      brandMain: "CS Five",
       loading: "Loading…",
       themeAria: "Toggle light or dark theme",
       themeTitle: "Toggle theme",
       overviewAria: "Study overview",
-      coursesAria: "Courses",
+      coursesAria: "Course progress",
       rhythmAria: "Commit activity",
       heatmapAria: "6-month commit heatmap",
-      lessons: "lessons",
-      streakDays: "day streak",
-      bestDays: "day best",
+      chapters: (done: number, total: number) => `${done}/${total} chapters`,
+      streak: (n: number) => `${n}-day commit streak`,
+      best: (n: number) => `Best: ${n} ${n === 1 ? "day" : "days"}`,
+      latestCommit: (d: string) => `Latest commit: ${d}`,
       completedOn: (d: string) => `Completed ${d}`,
+      code: "Code",
       notes: "Notes",
       repo: "Repo",
-      rhythmTitle: "6-Month Commits",
+      rhythmTitle: "Commits in the last 6 months",
       scopeAria: "Rhythm scope",
       all: "All",
       coursesOnly: "Courses",
       showAll: "Show all",
-      windowAll: (c: number, p: number) => `Courses ${c} · Projects ${p}`,
-      windowCourses: (c: number) => `Courses ${c}`,
-      windowCourse: (title: string, c: number) => `${title} ${c}`,
+      courseCommits: "Courses",
+      projectCommits: "Projects",
       less: "Less",
       more: "More",
+      syncedLabel: "Synced",
       syncedTip: (iso: string) => {
         const d = new Date(iso);
         return Number.isNaN(d.getTime())
@@ -104,7 +105,7 @@ export function getMessages(locale: Locale) {
           case "⏭️":
             return "Skipped";
           default:
-            return "Todo";
+            return "Not Started";
         }
       },
     };
@@ -112,32 +113,33 @@ export function getMessages(locale: Locale) {
 
   return {
     htmlLang: "zh-CN",
-    pageTitle: "看板 · CS Five",
-    brandMain: "看板",
-    brandSub: "CS Five",
+    pageTitle: "CS Five · 看板",
+    brandMain: "CS Five",
     loading: "加载中…",
     themeAria: "切换浅色或深色主题",
     themeTitle: "切换主题",
     overviewAria: "学习总览",
-    coursesAria: "在学课程",
+    coursesAria: "课程进度",
     rhythmAria: "提交记录",
     heatmapAria: "近半年提交热力图",
-    lessons: "章节",
-    streakDays: "天连续",
-    bestDays: "天最长",
-    completedOn: (d: string) => `结课于 ${d}`,
+    chapters: (done: number, total: number) => `已完成 ${done}/${total} 章`,
+    streak: (n: number) => `连续提交 ${n} 天`,
+    best: (n: number) => `最长 ${n} 天`,
+    latestCommit: (d: string) => `最近提交 ${d}`,
+    completedOn: (d: string) => `${d} 结课`,
+    code: "代码",
     notes: "笔记",
     repo: "仓库",
-    rhythmTitle: "近半年提交",
+    rhythmTitle: "近半年提交记录",
     scopeAria: "节奏范围",
     all: "全部",
     coursesOnly: "仅课程",
     showAll: "查看全部",
-    windowAll: (c: number, p: number) => `课程 ${c} · 项目 ${p}`,
-    windowCourses: (c: number) => `课程 ${c}`,
-    windowCourse: (title: string, c: number) => `${title} ${c}`,
+    courseCommits: "课程",
+    projectCommits: "项目",
     less: "少",
     more: "多",
+    syncedLabel: "同步于",
     syncedTip: (iso: string) => {
       const d = new Date(iso);
       return Number.isNaN(d.getTime())
