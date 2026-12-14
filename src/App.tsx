@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import ArrowUpRight from "kubai-icons-react/icons/arrow-up-right";
+import ChevronDownIcon from "kubai-icons-react/icons/chevron-down";
 import Folder from "kubai-icons-react/icons/folder";
-import Moon from "kubai-icons-react/line/icons/moon";
-import Sun from "kubai-icons-react/line/icons/sun";
+import Languages from "kubai-icons-react/icons/languages";
+import Moon from "kubai-icons-react/icons/moon";
+import Sun from "kubai-icons-react/icons/sun";
 import Terminal from "kubai-icons-react/icons/terminal";
-import ArrowUpRight from "kubai-icons-react/line/icons/arrow-up-right";
-import Languages from "kubai-icons-react/line/icons/languages";
 import {
   Collapsible,
   CollapsiblePanel,
@@ -141,26 +142,16 @@ function GitHubMark() {
 
 function ChevronDown({ open }: { open: boolean }) {
   return (
-    <svg
+    <span
       className={cn(
-        "ml-2 shrink-0 text-muted-foreground transition-[transform,color] duration-200 ease-out motion-reduce:transition-none",
+        "ml-2 inline-flex shrink-0 text-muted-foreground transition-[transform,color] duration-200 ease-out motion-reduce:transition-none",
         "[@media(hover:hover)_and_(pointer:fine)]:group-hover/row:text-foreground",
         open && "rotate-180 text-foreground",
       )}
-      width="12"
-      height="12"
-      viewBox="0 0 12 12"
-      fill="none"
       aria-hidden="true"
     >
-      <path
-        d="M2 4L6 8L10 4"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+      <ChevronDownIcon size={14} color="currentColor" trigger="none" />
+    </span>
   );
 }
 
@@ -543,7 +534,7 @@ function Dashboard() {
             aria-label={localeLabel}
             className={headerAction}
           >
-            <Languages size={16} strokeWidth={1.75} color="currentColor" trigger="none" aria-hidden="true" />
+            <Languages size={16} color="currentColor" trigger="none" aria-hidden="true" />
           </TooltipTrigger>
           <TooltipTrigger
             type="button"
@@ -554,9 +545,9 @@ function Dashboard() {
             className={headerAction}
           >
             {theme === "dark" ? (
-              <Sun size={16} strokeWidth={1.75} color="currentColor" trigger="none" aria-hidden="true" />
+              <Sun size={16} color="currentColor" trigger="none" aria-hidden="true" />
             ) : (
-              <Moon size={16} strokeWidth={1.75} color="currentColor" trigger="none" aria-hidden="true" />
+              <Moon size={16} color="currentColor" trigger="none" aria-hidden="true" />
             )}
           </TooltipTrigger>
         </div>
@@ -713,8 +704,7 @@ function Dashboard() {
                         >
                           {t.notes}
                           <ArrowUpRight
-                            size={12}
-                            strokeWidth={2}
+                            size={13}
                             color="currentColor"
                             trigger="parent"
                           />
