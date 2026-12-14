@@ -9,9 +9,12 @@
     "sync": "python3 scripts/sync_data.py"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "clsx": "^2.1.1",
     "kubai-icons-react": "^0.23.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^2.0.3",
