@@ -147,3 +147,41 @@
     -moz-osx-font-smoothing: grayscale;
   }
 }
+
+/* Tasteful specular sheen on completed course bar hover (compositor-only) */
+.seg-bar-done {
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.seg-bar-done::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  transform: translateX(-110%);
+  opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group\/row:hover .seg-bar-done::after {
+    opacity: 1;
+    transform: translateX(110%);
+    transition:
+      transform 560ms var(--ease-out),
+      opacity 120ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seg-bar-done::after {
+    display: none;
+  }
+}

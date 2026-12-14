@@ -7,7 +7,6 @@ export type Commit = {
   date: string;
   author: string;
   msg: string;
-  is_milestone: boolean;
 };
 
 export type CommitsPayload = {
@@ -28,7 +27,7 @@ export type CourseItem = {
   code_url: string;
 };
 
-export type CourseStatus = "done" | "in-progress" | "paused" | "not-started" | "project" | "unknown";
+export type CourseStatus = "done" | "in-progress" | "paused" | "not-started" | "unknown";
 
 export type Course = {
   repo: string;
@@ -120,43 +119,4 @@ export function currentStreak(dayMap: Record<string, number>, referenceDay: stri
     cursor = shiftDay(cursor, -1);
   }
   return n;
-}
-
-export function formatDaysAgo(daysAgo: number | null): string {
-  if (daysAgo === null || daysAgo < 0) return "暂无记录";
-  if (daysAgo === 0) return "同步日活跃";
-  if (daysAgo === 1) return "1 天前";
-  return `${daysAgo} 天前`;
-}
-
-export function statusLabel(status: CourseStatus): string {
-  switch (status) {
-    case "in-progress":
-      return "进行中";
-    case "paused":
-      return "暂停";
-    case "done":
-      return "已完成";
-    case "not-started":
-      return "未开始";
-    case "project":
-      return "长期项目";
-    default:
-      return "未知";
-  }
-}
-
-export function itemStateLabel(state: CourseItemState): string {
-  switch (state) {
-    case "✅":
-      return "已完成";
-    case "🚧":
-      return "进行中";
-    case "⏸️":
-      return "暂停";
-    case "⏭️":
-      return "已跳过";
-    default:
-      return "待开始";
-  }
 }

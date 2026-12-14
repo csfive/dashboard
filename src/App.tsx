@@ -66,14 +66,14 @@ function BrandLogo() {
 }
 
 function CourseIcon({ repo, status }: { repo: string; status: Course["status"] }) {
-  const color =
-    status === "done"
-      ? "var(--success)"
-      : status === "in-progress"
-        ? "var(--warning)"
-        : "var(--muted-foreground)";
+  const isDone = status === "done";
+  const color = isDone
+    ? "var(--success)"
+    : status === "in-progress"
+      ? "var(--warning)"
+      : "var(--muted-foreground)";
 
-  const props = { size: 22, color, trigger: "parent" as const };
+  const props = { size: isDone ? 18 : 22, color, trigger: "parent" as const };
   let icon;
   switch (repo) {
     case "CS50x":
@@ -92,7 +92,14 @@ function CourseIcon({ repo, status }: { repo: string; status: Course["status"] }
   }
 
   return (
-    <span className="inline-flex size-6 shrink-0 items-center justify-center" aria-hidden="true">
+    <span
+      className={cn(
+        "inline-flex size-7 shrink-0 items-center justify-center rounded-lg",
+        isDone &&
+          "bg-success/10 ring-1 ring-success/25 shadow-[0_0_12px_-3px_var(--success)]",
+      )}
+      aria-hidden="true"
+    >
       {icon}
     </span>
   );
@@ -389,12 +396,14 @@ function Dashboard() {
     const syncedDay = day(commitsData.synced_at || coursesData.synced_at);
 
     const dayCounts: Record<string, number> = {};
+    const latestRepoDay: Record<string, string> = {};
     let latestCommitDay: string | null = null;
 
     for (const c of commits) {
       const d = day(c.date);
       dayCounts[d] = (dayCounts[d] || 0) + 1;
       if (!latestCommitDay || d > latestCommitDay) latestCommitDay = d;
+      if (!latestRepoDay[c.repo] || d > latestRepoDay[c.repo]) latestRepoDay[c.repo] = d;
     }
 
     const referenceDay =
@@ -418,8 +427,7 @@ function Dashboard() {
       paused: 1,
       "not-started": 2,
       done: 3,
-      project: 4,
-      unknown: 5,
+      unknown: 4,
     };
 
     const courses = allEntries
@@ -435,6 +443,7 @@ function Dashboard() {
       courses,
       syncedDay,
       referenceDay,
+      latestRepoDay,
       heatStartMs,
       totalDone,
       totalLessons,
@@ -576,9 +585,17 @@ function Dashboard() {
               locale === "en" && course.subtitle_en ? course.subtitle_en : course.subtitle;
             const open = selectedRepo === course.repo;
             const dimmed = Boolean(selectedRepo && !open);
+            const isDone = course.status === "done";
             const visibleItems = (course.items || []).filter((i) => i.state !== "⏭️");
             const cur = course.current;
-            const nextText = course.status === "done" ? subtitle : cur ? cur.label : subtitle;
+            const completedDay = model.latestRepoDay[course.repo];
+            const nextText = isDone
+              ? completedDay
+                ? t.completedOn(completedDay)
+                : subtitle
+              : cur
+                ? cur.label
+                : subtitle;
 
             return (
               <Collapsible
@@ -586,8 +603,8 @@ function Dashboard() {
                 open={open}
                 onOpenChange={(nextOpen) => setSelectedRepo(nextOpen ? course.repo : null)}
                 className={cn(
-                  "-mx-3 border-b border-border transition-opacity duration-180 ease-out max-[720px]:-mx-2",
-                  open && "rounded-[10px] border-b-transparent bg-card ring-1 ring-border",
+                  "-mx-3 rounded-[10px] border-b border-border transition-[background-color,box-shadow,border-color,opacity] duration-200 ease-out motion-reduce:transition-none max-[720px]:-mx-2",
+                  open && "border-b-transparent bg-card ring-1 ring-border",
                   dimmed && "opacity-55",
                 )}
               >
@@ -616,7 +633,7 @@ function Dashboard() {
 
                   <div className="grid min-w-0 grid-rows-[22px_18px] items-center gap-[3px] max-[720px]:col-span-full max-[720px]:order-3 max-[720px]:grid-rows-[auto_auto] max-[720px]:gap-1.5">
                     <div
-                      className="flex h-[5px] w-full gap-1"
+                      className={cn("flex h-[5px] w-full gap-1", isDone && "seg-bar-done")}
                       aria-label={t.progressAria(course.title, course.done, course.total)}
                     >
                       {visibleItems.map((it, idx) => {
@@ -635,13 +652,20 @@ function Dashboard() {
                         );
                       })}
                     </div>
-                    <span className="truncate text-xs leading-[18px] text-muted-foreground">
+                    <span
+                      className={cn(
+                        "truncate text-xs leading-[18px] text-muted-foreground",
+                        isDone && "tabular-nums",
+                      )}
+                    >
                       {nextText}
                     </span>
                   </div>
 
                   <div className="inline-flex items-center justify-end whitespace-nowrap font-mono text-sm tabular-nums">
-                    <b className="font-medium text-foreground">{course.done}</b>
+                    <b className={cn("font-medium", isDone ? "text-success" : "text-foreground")}>
+                      {course.done}
+                    </b>
                     <span className="text-[12.5px] text-muted-foreground/60">/{course.total}</span>
                     <ChevronDown open={open} />
                   </div>

@@ -56,6 +56,7 @@ export function getMessages(locale: Locale) {
       lessons: "lessons",
       streakDays: "day streak",
       bestDays: "day best",
+      completedOn: (d: string) => `Completed ${d}`,
       notes: "Notes",
       repo: "Repo",
       rhythmTitle: "6-Month Commits",
@@ -79,12 +80,6 @@ export function getMessages(locale: Locale) {
       commitTip: (d: string, n: number) => `${d} · ${n} ${n === 1 ? "commit" : "commits"}`,
       progressAria: (title: string, done: number, total: number) =>
         `${title} progress ${done}/${total}`,
-      daysAgo: (days: number | null) => {
-        if (days === null || days < 0) return "No activity";
-        if (days === 0) return "Active on sync day";
-        if (days === 1) return "1 day ago";
-        return `${days} days ago`;
-      },
       courseStatus: (status: string) => {
         switch (status) {
           case "in-progress":
@@ -95,8 +90,6 @@ export function getMessages(locale: Locale) {
             return "Completed";
           case "not-started":
             return "Not Started";
-          case "project":
-            return "Project";
           default:
             return "Unknown";
         }
@@ -133,6 +126,7 @@ export function getMessages(locale: Locale) {
     lessons: "章节",
     streakDays: "天连续",
     bestDays: "天最长",
+    completedOn: (d: string) => `结课于 ${d}`,
     notes: "笔记",
     repo: "仓库",
     rhythmTitle: "近半年提交",
@@ -156,12 +150,6 @@ export function getMessages(locale: Locale) {
     commitTip: (d: string, n: number) => `${d} · ${n} 次提交`,
     progressAria: (title: string, done: number, total: number) =>
       `${title} 进度 ${done}/${total}`,
-    daysAgo: (days: number | null) => {
-      if (days === null || days < 0) return "暂无记录";
-      if (days === 0) return "同步日活跃";
-      if (days === 1) return "1 天前";
-      return `${days} 天前`;
-    },
     courseStatus: (status: string) => {
       switch (status) {
         case "in-progress":
@@ -172,8 +160,6 @@ export function getMessages(locale: Locale) {
           return "已完成";
         case "not-started":
           return "未开始";
-        case "project":
-          return "长期项目";
         default:
           return "未知";
       }

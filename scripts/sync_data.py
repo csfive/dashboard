@@ -86,19 +86,6 @@ DATA_DIR = ROOT / "public" / "data"
 
 MD_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 CSFIVE_LINK_RE = re.compile(r"https://csfive\.org/[^\s)\]>]+")
-CONVENTIONAL_RE = re.compile(
-    r"^(?P<type>[a-zA-Z]+)(?:\((?P<scope>[^)]+)\))?!?:\s*(?P<desc>.+)$"
-)
-COURSE_DOC_SCOPES = {
-    "cs50x",
-    "cs50p",
-    "cs50-2d",
-    "cs50g",
-    "ms",
-    "missing-semester",
-    "classic",
-    "3ed",
-}
 
 
 def extract_link(cell: str) -> tuple[str, str]:
@@ -238,40 +225,6 @@ def is_personal_author(
     return clean in {a.strip().lower() for a in allowed}
 
 
-def is_milestone_commit(group: str, msg: str) -> bool:
-    """Classify commits that represent substantive learning or content milestones."""
-    text = msg.strip()
-    lower = text.lower()
-    if not text or lower.startswith(("merge ", "revert")):
-        return False
-
-    match = CONVENTIONAL_RE.match(text)
-    if not match:
-        return False
-
-    ctype = match.group("type").lower()
-    scope = (match.group("scope") or "").strip().lower()
-    desc = match.group("desc").strip().lower()
-
-    if group == "course":
-        return ctype == "feat"
-
-    # Long-term projects (notes site & translation book)
-    if ctype == "feat":
-        if scope in ("theme", "seo") or "scrollbar" in desc or "theme" in desc:
-            return False
-        return True
-
-    if ctype == "docs":
-        if desc.startswith(("add ", "complete ", "write ", "retranslate ", "import ")):
-            if scope in COURSE_DOC_SCOPES:
-                return True
-            return any(k in desc for k in ("guide", "note", "notes", "chapter", "outline", "roadmap"))
-        return False
-
-    return False
-
-
 def to_utc_iso(raw_date: str) -> str:
     """Normalize any ISO-8601 timestamp into UTC YYYY-MM-DDTHH:MM:SSZ."""
     parsed = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
@@ -372,7 +325,6 @@ def read_local_commits(
                 "date": to_utc_iso(raw_date),
                 "author": committer.strip(),
                 "msg": msg.strip(),
-                "is_milestone": is_milestone_commit(spec.group, msg),
             }
         )
     return out
@@ -421,7 +373,6 @@ def read_github_commits(
                         "date": to_utc_iso(raw_date),
                         "author": login,
                         "msg": msg,
-                        "is_milestone": is_milestone_commit(spec.group, msg),
                     }
                 )
             if len(rows) < 100:
@@ -503,10 +454,9 @@ def main(argv: list[str] | None = None) -> int:
     commits = commits_payload["commits"]
     ref_day = commits_payload["synced_at"][:10]
     cur_streak, max_streak = compute_streaks({c["date"][:10] for c in commits}, ref_day)
-    milestones = sum(1 for c in commits if c["is_milestone"])
 
     print(
-        f"Synced {len(commits)} commits ({milestones} milestones) for {','.join(authors)} "
+        f"Synced {len(commits)} commits for {','.join(authors)} "
         f"| streak {cur_streak}d (best {max_streak}d)",
         file=sys.stderr,
     )
