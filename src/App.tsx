@@ -839,7 +839,7 @@ function Dashboard() {
       </section>
 
       <section className="pt-12 max-[720px]:pt-9" aria-label={t.rhythmAria}>
-        <div className="mb-3.5 flex items-center justify-between gap-3">
+        <div className="mb-3.5 flex min-h-7 items-center justify-between gap-3">
           <h2 className="min-w-0 font-display text-sm font-semibold text-foreground/90">
             {t.rhythmTitle}
           </h2>
