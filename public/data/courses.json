@@ -1,6 +1,6 @@
 {
   "owner": "csfive",
-  "synced_at": "2026-12-14T13:42:26Z",
+  "synced_at": "2026-12-15T19:19:24Z",
   "courses": [
     {
       "repo": "CS50x",
@@ -237,7 +237,7 @@
         {
           "index": "0",
           "label": "Pong",
-          "state": "🚧",
+          "state": "✅",
           "topic_url": "https://cs50.harvard.edu/games/weeks/0/",
           "code": "00-pong",
           "code_url": "https://github.com/csfive/CS50-2D/tree/main/00-pong"
@@ -245,18 +245,18 @@
         {
           "index": "1",
           "label": "Flappy Bird",
-          "state": "⬜",
+          "state": "✅",
           "topic_url": "https://cs50.harvard.edu/games/weeks/1/",
-          "code": "",
-          "code_url": ""
+          "code": "01-flappy",
+          "code_url": "https://github.com/csfive/CS50-2D/tree/main/01-flappy"
         },
         {
           "index": "2",
           "label": "Breakout",
-          "state": "⬜",
+          "state": "🚧",
           "topic_url": "https://cs50.harvard.edu/games/weeks/2/",
-          "code": "",
-          "code_url": ""
+          "code": "02-breakout",
+          "code_url": "https://github.com/csfive/CS50-2D/tree/main/02-breakout"
         },
         {
           "index": "3",
@@ -307,16 +307,16 @@
           "code_url": ""
         }
       ],
-      "done": 0,
+      "done": 2,
       "total": 9,
       "skipped": 0,
       "current": {
-        "index": "0",
-        "label": "Pong",
+        "index": "2",
+        "label": "Breakout",
         "state": "🚧",
-        "topic_url": "https://cs50.harvard.edu/games/weeks/0/",
-        "code": "00-pong",
-        "code_url": "https://github.com/csfive/CS50-2D/tree/main/00-pong"
+        "topic_url": "https://cs50.harvard.edu/games/weeks/2/",
+        "code": "02-breakout",
+        "code_url": "https://github.com/csfive/CS50-2D/tree/main/02-breakout"
       },
       "status": "in-progress"
     },
