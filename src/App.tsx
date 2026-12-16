@@ -752,18 +752,38 @@ function Dashboard() {
                           </span>
                           {item.topic_url ? (
                             <a
+                              data-kubai-trigger=""
                               href={item.topic_url}
                               title={item.label}
                               target="_blank"
                               rel="noreferrer"
                               className={cn(
-                                "min-w-0 truncate py-1 hover:underline",
+                                "group/topic inline-flex min-w-0 max-w-full justify-self-start items-center gap-1 py-1 transition-colors duration-150",
                                 isSkip
-                                  ? "text-muted-foreground/80 line-through decoration-muted-foreground/45"
+                                  ? "text-muted-foreground/80 [@media(hover:hover)_and_(pointer:fine)]:hover:text-muted-foreground"
                                   : "text-foreground",
                               )}
                             >
-                              {item.label}
+                              <span
+                                className={cn(
+                                  "min-w-0 truncate",
+                                  isSkip && "line-through decoration-muted-foreground/45",
+                                )}
+                              >
+                                {item.label}
+                              </span>
+                              <span
+                                aria-hidden="true"
+                                className="inline-flex shrink-0 text-muted-foreground opacity-0 transition-opacity duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover/topic:opacity-100 group-focus-visible/topic:opacity-100 motion-reduce:transition-none"
+                              >
+                                <ArrowUpRight
+                                  size={12}
+                                  strokeWidth={1.8}
+                                  variant="outline"
+                                  color="currentColor"
+                                  trigger="parent"
+                                />
+                              </span>
                             </a>
                           ) : (
                             <span
