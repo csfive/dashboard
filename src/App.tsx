@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import ArrowUpRight from "kubai-icons-react/line/icons/arrow-up-right";
 import ChevronDownIcon from "kubai-icons-react/line/icons/chevron-down";
 import Folder from "kubai-icons-react/line/icons/folder";
@@ -751,7 +751,12 @@ function Dashboard() {
 
                   <ol
                     role="list"
-                    className="grid grid-cols-2 gap-x-10 gap-y-0.5 pt-0.5 pb-3.5 font-sans text-[13px] leading-5 tabular-nums max-[720px]:grid-cols-1"
+                    style={
+                      {
+                        "--chapter-rows": Math.ceil(course.items.length / 2),
+                      } as CSSProperties
+                    }
+                    className="grid grid-flow-col grid-cols-2 grid-rows-[repeat(var(--chapter-rows),auto)] gap-x-10 gap-y-0.5 pt-0.5 pb-3.5 font-sans text-[13px] leading-5 tabular-nums max-[720px]:grid-flow-row max-[720px]:grid-cols-1 max-[720px]:grid-rows-none"
                   >
                     {course.items.map((item, idx) => {
                       const codeLabel = [t.code, item.label, item.code].filter(Boolean).join(" · ");
