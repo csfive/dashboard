@@ -176,15 +176,15 @@ function statusDotTone(status: Course["status"]) {
 function itemDotTone(state: CourseItem["state"]) {
   switch (state) {
     case "✅":
-      return "bg-success";
+      return "h-1.5 bg-success";
     case "🚧":
-      return "bg-warning";
+      return "h-1.5 bg-warning";
     case "⏸️":
-      return "bg-muted-foreground/55";
+      return "h-1.5 bg-muted-foreground/55";
     case "⏭️":
-      return "bg-transparent ring-[1.25px] ring-inset ring-muted-foreground/45";
+      return "h-[1.5px] bg-muted-foreground/55";
     default:
-      return "bg-transparent ring-[1.5px] ring-inset ring-muted-foreground/50";
+      return "h-1.5 bg-transparent ring-[1.5px] ring-inset ring-muted-foreground/50";
   }
 }
 
@@ -723,17 +723,19 @@ function Dashboard() {
                       return (
                         <li
                           key={item.index || idx}
-                          className={cn(
-                            "grid min-h-8 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1.5 pointer-coarse:min-h-10",
-                            isSkip && "opacity-45",
-                          )}
+                          className="grid min-h-8 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1.5 pointer-coarse:min-h-10"
                         >
                           <span className="inline-flex shrink-0 items-center gap-1.5">
                             <i
                               aria-hidden="true"
-                              className={cn("size-1.5 shrink-0 rounded-full", itemDotTone(item.state))}
+                              className={cn("w-1.5 shrink-0 rounded-full", itemDotTone(item.state))}
                             />
-                            <span className="inline-flex w-4 items-center justify-center font-mono text-[11px] text-muted-foreground">
+                            <span
+                              className={cn(
+                                "inline-flex w-4 items-center justify-center font-mono text-[11px] text-muted-foreground",
+                                isSkip && "opacity-60",
+                              )}
+                            >
                               {isNumericIdx ? (
                                 idxText
                               ) : (
@@ -754,12 +756,25 @@ function Dashboard() {
                               title={item.label}
                               target="_blank"
                               rel="noreferrer"
-                              className="min-w-0 truncate py-1 text-foreground hover:underline"
+                              className={cn(
+                                "min-w-0 truncate py-1 hover:underline",
+                                isSkip
+                                  ? "text-muted-foreground/80 line-through decoration-muted-foreground/45"
+                                  : "text-foreground",
+                              )}
                             >
                               {item.label}
                             </a>
                           ) : (
-                            <span title={item.label} className="min-w-0 truncate text-foreground">
+                            <span
+                              title={item.label}
+                              className={cn(
+                                "min-w-0 truncate",
+                                isSkip
+                                  ? "text-muted-foreground/80 line-through decoration-muted-foreground/45"
+                                  : "text-foreground",
+                              )}
+                            >
                               {item.label}
                             </span>
                           )}
