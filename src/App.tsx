@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import ArrowUpRight from "kubai-icons-react/line/icons/arrow-up-right";
 import ChevronDownIcon from "kubai-icons-react/line/icons/chevron-down";
 import Folder from "kubai-icons-react/line/icons/folder";
@@ -150,6 +150,85 @@ function ChevronDown({ open }: { open: boolean }) {
   );
 }
 
+function ChapterTitle({ item, isSkip }: { item: CourseItem; isSkip: boolean }) {
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [truncated, setTruncated] = useState(false);
+
+  const checkOverflow = () => {
+    const el = textRef.current;
+    if (!el) return;
+    const next = el.scrollWidth > el.clientWidth + 1;
+    if (next !== truncated) setTruncated(next);
+  };
+
+  const labelEl = (
+    <span
+      ref={textRef}
+      className={cn(
+        "min-w-0 truncate",
+        isSkip && "line-through decoration-muted-foreground/45",
+      )}
+    >
+      {item.label}
+    </span>
+  );
+
+  if (item.topic_url) {
+    return (
+      <TooltipTrigger
+        handle={tipHandle}
+        payload={truncated ? { text: item.label } : undefined}
+        onPointerEnter={checkOverflow}
+        onFocus={checkOverflow}
+        render={
+          <a
+            data-kubai-trigger=""
+            href={item.topic_url}
+            target="_blank"
+            rel="noreferrer"
+          />
+        }
+        className={cn(
+          "group/topic inline-flex min-w-0 max-w-full justify-self-start items-center gap-1 py-1 transition-colors duration-150",
+          isSkip
+            ? "text-muted-foreground/80 [@media(hover:hover)_and_(pointer:fine)]:hover:text-muted-foreground"
+            : "text-foreground",
+        )}
+      >
+        {labelEl}
+        <span
+          aria-hidden="true"
+          className="inline-flex shrink-0 text-muted-foreground opacity-0 transition-opacity duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover/topic:opacity-100 group-focus-visible/topic:opacity-100 motion-reduce:transition-none"
+        >
+          <ArrowUpRight
+            size={12}
+            strokeWidth={1.8}
+            variant="outline"
+            color="currentColor"
+            trigger="parent"
+          />
+        </span>
+      </TooltipTrigger>
+    );
+  }
+
+  return (
+    <TooltipTrigger
+      handle={tipHandle}
+      payload={truncated ? { text: item.label } : undefined}
+      onPointerEnter={checkOverflow}
+      onFocus={checkOverflow}
+      render={<span />}
+      className={cn(
+        "inline-flex min-w-0 max-w-full justify-self-start",
+        isSkip ? "text-muted-foreground/80" : "text-foreground",
+      )}
+    >
+      {labelEl}
+    </TooltipTrigger>
+  );
+}
+
 function chapterState(item: CourseItem, course: Course): CourseItem["state"] {
   const { current, status } = course;
   if (item.state !== "⬜" || current?.index !== item.index || current.label !== item.label) {
@@ -260,8 +339,7 @@ function HeatGrid({
             className={cn(
               "whitespace-nowrap",
               i >= HEAT_WEEKS - 2 && "justify-self-end",
-              i === 0 && cols[1]?.month && "invisible",
-              i === 0 && cols[2]?.month && "max-[440px]:invisible",
+              i === 0 && (cols[1]?.month || cols[2]?.month) && "invisible",
               i === HEAT_WEEKS - 1 && cols[i - 4]?.month && "max-[440px]:invisible",
             )}
           >
@@ -558,10 +636,12 @@ function Dashboard() {
       <section aria-label={t.coursesAria}>
         <h2 className="mb-2.5 font-display text-sm font-semibold text-foreground/90">{t.coursesAria}</h2>
         <div>
-          {model.courses.map((course) => {
+          {model.courses.map((course, courseIdx) => {
             const subtitle =
               locale === "en" && course.subtitle_en ? course.subtitle_en : course.subtitle;
             const open = selectedRepo === course.repo;
+            const nextOpen =
+              selectedRepo !== null && model.courses[courseIdx + 1]?.repo === selectedRepo;
             const dimmed = Boolean(selectedRepo && !open);
             const isDone = course.status === "done";
             const visibleItems = course.items.filter((item) => item.state !== "⏭️");
@@ -579,8 +659,9 @@ function Dashboard() {
                 open={open}
                 onOpenChange={(nextOpen) => setSelectedRepo(nextOpen ? course.repo : null)}
                 className={cn(
-                  "-mx-3 rounded-lg transition-colors duration-150 max-[720px]:-mx-2 not-last:after:mx-3 not-last:after:block not-last:after:h-px not-last:after:bg-border/50 max-[720px]:not-last:after:mx-2",
+                  "-mx-3 rounded-lg transition-colors duration-150 max-[720px]:-mx-2 not-last:after:mx-3 not-last:after:block not-last:after:h-px not-last:after:bg-border/50 not-last:after:transition-opacity not-last:after:duration-150 max-[720px]:not-last:after:mx-2",
                   open && "bg-card",
+                  (open || nextOpen) && "not-last:after:opacity-0",
                   dimmed && "opacity-75",
                 )}
               >
@@ -602,7 +683,6 @@ function Dashboard() {
                         {isDone ? (
                           <span
                             className="inline-flex items-center"
-                            title={t.courseStatus(course.status)}
                             aria-label={t.courseStatus(course.status)}
                           >
                             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" shapeRendering="crispEdges">
@@ -750,63 +830,15 @@ function Dashboard() {
                               )}
                             </span>
                           </span>
-                          {item.topic_url ? (
-                            <a
-                              data-kubai-trigger=""
-                              href={item.topic_url}
-                              title={item.label}
-                              target="_blank"
-                              rel="noreferrer"
-                              className={cn(
-                                "group/topic inline-flex min-w-0 max-w-full justify-self-start items-center gap-1 py-1 transition-colors duration-150",
-                                isSkip
-                                  ? "text-muted-foreground/80 [@media(hover:hover)_and_(pointer:fine)]:hover:text-muted-foreground"
-                                  : "text-foreground",
-                              )}
-                            >
-                              <span
-                                className={cn(
-                                  "min-w-0 truncate",
-                                  isSkip && "line-through decoration-muted-foreground/45",
-                                )}
-                              >
-                                {item.label}
-                              </span>
-                              <span
-                                aria-hidden="true"
-                                className="inline-flex shrink-0 text-muted-foreground opacity-0 transition-opacity duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover/topic:opacity-100 group-focus-visible/topic:opacity-100 motion-reduce:transition-none"
-                              >
-                                <ArrowUpRight
-                                  size={12}
-                                  strokeWidth={1.8}
-                                  variant="outline"
-                                  color="currentColor"
-                                  trigger="parent"
-                                />
-                              </span>
-                            </a>
-                          ) : (
-                            <span
-                              title={item.label}
-                              className={cn(
-                                "min-w-0 truncate",
-                                isSkip
-                                  ? "text-muted-foreground/80 line-through decoration-muted-foreground/45"
-                                  : "text-foreground",
-                              )}
-                            >
-                              {item.label}
-                            </span>
-                          )}
+                          <ChapterTitle item={item} isSkip={isSkip} />
                           {item.code_url ? (
                             <a
                               data-kubai-trigger=""
                               href={item.code_url}
                               aria-label={codeLabel}
-                              title={codeLabel}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-muted-foreground transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
+                              className="inline-flex shrink-0 items-center gap-1 pl-2 font-mono text-xs text-muted-foreground transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
                             >
                               <Folder
                                 size={14}
@@ -820,7 +852,7 @@ function Dashboard() {
                               <span>{item.code || t.code}</span>
                             </a>
                           ) : (
-                            <span className="shrink-0 text-xs text-muted-foreground/75">
+                            <span className="shrink-0 pl-2 text-xs text-muted-foreground/75">
                               {t.itemState(item.state)}
                             </span>
                           )}
