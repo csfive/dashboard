@@ -24,17 +24,14 @@ import {
   currentStreak,
   day,
   dayToUtcMs,
-  loadCommits,
-  loadCourses,
   localDay,
   longestStreak,
-  type CommitsPayload,
   type Course,
   type CourseItem,
-  type CoursesPayload,
 } from "./lib/data";
+import { commitsData, coursesData } from "virtual:dashboard-data";
 import { Voyage } from "./Voyage";
-import { detectLocale, getMessages } from "./lib/i18n";
+import { detectLocale, getMessages, type Locale } from "./lib/i18n";
 import { cn } from "./lib/utils";
 
 const HEAT_WEEKS = 26;
@@ -335,17 +332,7 @@ export default function App() {
 }
 
 function Dashboard() {
-  const [locale, setLocale] = useState(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved = window.localStorage.getItem("csfive-locale");
-        if (saved === "zh" || saved === "en") return saved;
-      } catch {
-        // ignore storage errors
-      }
-    }
-    return detectLocale();
-  });
+  const [locale, setLocale] = useState<Locale>("zh");
   const t = useMemo(() => getMessages(locale), [locale]);
 
   const toggleLocale = () => {
@@ -360,27 +347,12 @@ function Dashboard() {
     });
   };
 
-  const [commitsData, setCommitsData] = useState<CommitsPayload | null>(null);
-  const [coursesData, setCoursesData] = useState<CoursesPayload | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved = window.localStorage.getItem("csfive-theme");
-        if (saved === "dark" || saved === "light") return saved;
-      } catch {
-        // ignore storage errors
-      }
-      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
-        return "light";
-      }
-    }
-    return "dark";
-  });
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
 
   const toggleTheme = () => {
     setTheme((prev) => {
       const next = prev === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
       try {
         window.localStorage.setItem("csfive-theme", next);
       } catch {
@@ -394,22 +366,24 @@ function Dashboard() {
   const [rhythmScope, setRhythmScope] = useState<"all" | "course">("all");
 
   useEffect(() => {
-    document.documentElement.lang = t.htmlLang;
-    document.title = t.pageTitle;
-  }, [t]);
+    let resolvedLocale: Locale | null = null;
+    try {
+      const saved = window.localStorage.getItem("csfive-locale");
+      if (saved === "zh" || saved === "en") resolvedLocale = saved;
+    } catch {
+      // ignore storage errors
+    }
+    const nextLocale = resolvedLocale ?? detectLocale();
+    if (nextLocale !== "zh") setLocale(nextLocale);
 
-  useEffect(() => {
-    Promise.all([loadCommits(), loadCourses()])
-      .then(([commits, courses]) => {
-        setCommitsData(commits);
-        setCoursesData(courses);
-      })
-      .catch((e) => setError(String(e)));
+    const domTheme = document.documentElement.dataset.theme;
+    if (domTheme === "light") setTheme("light");
   }, []);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+    document.documentElement.lang = t.htmlLang;
+    document.title = t.pageTitle;
+  }, [t]);
 
   useEffect(() => {
     if (!selectedRepo) return;
@@ -421,8 +395,6 @@ function Dashboard() {
   }, [selectedRepo]);
 
   const model = useMemo(() => {
-    if (!commitsData || !coursesData) return null;
-
     const commits = commitsData.commits;
     const allEntries = coursesData.courses;
     const syncedDay = day(commitsData.synced_at || coursesData.synced_at);
@@ -493,22 +465,7 @@ function Dashboard() {
       streak: currentStreak(dayCounts, referenceDay),
       bestStreak: longestStreak(Object.keys(dayCounts).sort()),
     };
-  }, [commitsData, coursesData]);
-
-  if (error) {
-    return (
-      <div className="mx-auto max-w-[780px] px-6 py-24 text-center text-[13px] text-muted-foreground">
-        {error}
-      </div>
-    );
-  }
-  if (!model || !commitsData) {
-    return (
-      <div className="mx-auto max-w-[780px] px-6 py-24 text-center text-[13px] text-muted-foreground">
-        {t.loading}
-      </div>
-    );
-  }
+  }, []);
 
   const selectedCourse = selectedRepo
     ? model.courses.find((c) => c.repo === selectedRepo) ?? null
@@ -906,7 +863,7 @@ function Dashboard() {
           className="inline-flex cursor-default items-baseline gap-1 rounded-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t.syncedLabel}
-          <time className="font-mono" dateTime={commitsData.synced_at}>{formatDate(localDay(commitsData.synced_at))}</time>
+          <time suppressHydrationWarning className="font-mono" dateTime={commitsData.synced_at}>{formatDate(localDay(commitsData.synced_at))}</time>
         </TooltipTrigger>
         <a
           href={`https://github.com/${commitsData.owner}`}

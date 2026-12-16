@@ -3,15 +3,11 @@ export type RepoGroup = "course" | "project";
 export type Commit = {
   repo: string;
   group: RepoGroup;
-  sha: string;
   date: string;
-  author: string;
-  msg: string;
 };
 
 export type CommitsPayload = {
   owner: string;
-  author: string;
   synced_at: string;
   commits: Commit[];
 };
@@ -50,18 +46,6 @@ export type CoursesPayload = {
   synced_at: string;
   courses: Course[];
 };
-
-export async function loadCommits(): Promise<CommitsPayload> {
-  const res = await fetch("/data/commits.json");
-  if (!res.ok) throw new Error("无法加载 commits.json");
-  return res.json();
-}
-
-export async function loadCourses(): Promise<CoursesPayload> {
-  const res = await fetch("/data/courses.json");
-  if (!res.ok) throw new Error("无法加载 courses.json");
-  return res.json();
-}
 
 export const day = (iso: string) => iso.slice(0, 10);
 
