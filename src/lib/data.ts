@@ -1,17 +1,5 @@
 export type RepoGroup = "course" | "project";
 
-export type Commit = {
-  repo: string;
-  group: RepoGroup;
-  date: string;
-};
-
-export type CommitsPayload = {
-  owner: string;
-  synced_at: string;
-  commits: Commit[];
-};
-
 export type CourseItemState = "✅" | "🚧" | "⏸️" | "⬜" | "⏭️";
 
 export type CourseItem = {
@@ -33,7 +21,7 @@ export type Course = {
   group: RepoGroup;
   repo_url: string;
   notes_url: string;
-  items: CourseItem[] | null;
+  items: CourseItem[];
   done: number;
   total: number;
   skipped: number;
@@ -41,13 +29,33 @@ export type Course = {
   status: CourseStatus;
 };
 
-export type CoursesPayload = {
+export type DashboardData = {
   owner: string;
-  synced_at: string;
+  syncedAt: string;
+  referenceDay: string;
+  heatStartMs: number;
   courses: Course[];
+  latestRepoDay: Record<string, string>;
+  totalDone: number;
+  totalLessons: number;
+  completionPct: number;
+  streak: number;
+  bestStreak: number;
+  windowCourse: number;
+  windowProject: number;
+  days: Record<string, number>;
+  courseDays: Record<string, number>;
+  repoDays: Record<string, Record<string, number>>;
+  repoWindowCounts: Record<string, number>;
 };
 
+export const HEAT_WEEKS = 26;
+
 export const day = (iso: string) => iso.slice(0, 10);
+
+export function formatDate(d: string): string {
+  return d.replace(/-/g, ".");
+}
 
 export function localDay(iso: string): string {
   const d = new Date(iso);
@@ -56,51 +64,4 @@ export function localDay(iso: string): string {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const dd = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${dd}`;
-}
-
-export function dayToUtcMs(dayStr: string): number {
-  return new Date(dayStr + "T00:00:00Z").getTime();
-}
-
-export function diffDays(fromDay: string, toDay: string): number {
-  return Math.floor((dayToUtcMs(toDay) - dayToUtcMs(fromDay)) / 86400000);
-}
-
-export function shiftDay(dayStr: string, deltaDays: number): string {
-  return new Date(dayToUtcMs(dayStr) + deltaDays * 86400000).toISOString().slice(0, 10);
-}
-
-export function longestStreak(sortedDays: string[]): number {
-  if (sortedDays.length === 0) return 0;
-  let best = 1;
-  let run = 1;
-  for (let i = 1; i < sortedDays.length; i++) {
-    if (diffDays(sortedDays[i - 1], sortedDays[i]) === 1) {
-      run++;
-      if (run > best) best = run;
-    } else {
-      run = 1;
-    }
-  }
-  return best;
-}
-
-/**
- * Current streak relative to referenceDay (snapshot synced_at date).
- * Stays active if there is a commit on referenceDay or referenceDay - 1;
- * drops to 0 once a full day has been missed.
- */
-export function currentStreak(dayMap: Record<string, number>, referenceDay: string): number {
-  let cursor = referenceDay;
-  if (!dayMap[cursor]) {
-    const yesterday = shiftDay(referenceDay, -1);
-    if (!dayMap[yesterday]) return 0;
-    cursor = yesterday;
-  }
-  let n = 0;
-  while (dayMap[cursor]) {
-    n++;
-    cursor = shiftDay(cursor, -1);
-  }
-  return n;
 }
