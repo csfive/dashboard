@@ -87,6 +87,8 @@ TRACKED_REPOS: tuple[RepoSpec, ...] = (
     RepoSpec(repo="home", group="project", local_dir="csfive-home"),
     RepoSpec(repo="dashboard", group="project", local_dir="dashboard"),
     RepoSpec(repo="workflows", group="project", local_dir="workflows"),
+    RepoSpec(repo="books", group="project", local_dir="books"),
+    RepoSpec(repo=".github", group="project", local_dir=".github"),
 )
 
 ROOT = Path(__file__).resolve().parents[1]
