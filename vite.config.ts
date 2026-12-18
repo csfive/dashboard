@@ -32,7 +32,7 @@ function dashboardDataPlugin(): Plugin {
           ({ repo, group, date }: { repo: string; group: string; date: string }) => ({
             repo,
             group,
-            date,
+            date: date.slice(0, 10),
           }),
         ),
       };

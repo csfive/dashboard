@@ -43,9 +43,8 @@ export function getMessages(locale: Locale) {
   if (locale === "en") {
     return {
       htmlLang: "en",
-      pageTitle: "CS Five · Dashboard",
+      pageTitle: "Dashboard · CS Five",
       brandMain: "CS Five",
-      loading: "Loading…",
       themeAria: "Toggle light or dark theme",
       themeTitle: "Toggle theme",
       overviewAria: "Study overview",
@@ -113,9 +112,8 @@ export function getMessages(locale: Locale) {
 
   return {
     htmlLang: "zh-CN",
-    pageTitle: "CS Five · 看板",
+    pageTitle: "看板 · CS Five",
     brandMain: "CS Five",
-    loading: "加载中…",
     themeAria: "切换浅色或深色主题",
     themeTitle: "切换主题",
     overviewAria: "学习总览",
