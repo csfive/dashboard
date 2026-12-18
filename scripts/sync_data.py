@@ -41,24 +41,6 @@ class RepoSpec:
 
 TRACKED_REPOS: tuple[RepoSpec, ...] = (
     RepoSpec(
-        repo="CS50x",
-        title="CS50x",
-        group="course",
-        local_dir="CS50x",
-        notes_url="https://csfive.org/cs50x/",
-        subtitle="计算机科学导论",
-        subtitle_en="Introduction to Computer Science",
-    ),
-    RepoSpec(
-        repo="CS50P",
-        title="CS50P",
-        group="course",
-        local_dir="CS50P",
-        notes_url="https://csfive.org/cs50p/",
-        subtitle="Python 编程导论",
-        subtitle_en="Introduction to Programming with Python",
-    ),
-    RepoSpec(
         repo="CS50-2D",
         title="CS50 2D",
         group="course",
@@ -75,6 +57,24 @@ TRACKED_REPOS: tuple[RepoSpec, ...] = (
         notes_url="https://csfive.org/missing-semester/",
         subtitle="计算机教育中缺失的一课",
         subtitle_en="The Missing Semester of Your CS Education",
+    ),
+    RepoSpec(
+        repo="CS50P",
+        title="CS50P",
+        group="course",
+        local_dir="CS50P",
+        notes_url="https://csfive.org/cs50p/",
+        subtitle="Python 编程导论",
+        subtitle_en="Introduction to Programming with Python",
+    ),
+    RepoSpec(
+        repo="CS50x",
+        title="CS50x",
+        group="course",
+        local_dir="CS50x",
+        notes_url="https://csfive.org/cs50x/",
+        subtitle="计算机科学导论",
+        subtitle_en="Introduction to Computer Science",
     ),
     # Commit-only project repos (counted in heatmap & streak, not shown as courses)
     RepoSpec(repo="composing-programs-zh", group="project", local_dir="composing-programs-zh"),

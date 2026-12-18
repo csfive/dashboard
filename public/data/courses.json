@@ -1,223 +1,7 @@
 {
   "owner": "csfive",
-  "synced_at": "2026-12-18T07:39:30Z",
+  "synced_at": "2026-12-18T07:41:31Z",
   "courses": [
-    {
-      "repo": "CS50x",
-      "title": "CS50x",
-      "subtitle": "计算机科学导论",
-      "subtitle_en": "Introduction to Computer Science",
-      "group": "course",
-      "repo_url": "https://github.com/csfive/CS50x",
-      "notes_url": "https://csfive.org/cs50x/",
-      "items": [
-        {
-          "index": "0",
-          "label": "Scratch",
-          "state": "⏭️",
-          "topic_url": "https://cs50.harvard.edu/x/weeks/0/",
-          "code": "",
-          "code_url": ""
-        },
-        {
-          "index": "1",
-          "label": "C",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/x/weeks/1/",
-          "code": "01-c",
-          "code_url": "https://github.com/csfive/CS50x/tree/main/01-c"
-        },
-        {
-          "index": "2",
-          "label": "Arrays",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/x/weeks/2/",
-          "code": "02-arrays",
-          "code_url": "https://github.com/csfive/CS50x/tree/main/02-arrays"
-        },
-        {
-          "index": "3",
-          "label": "Algorithms",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/x/weeks/3/",
-          "code": "03-algorithms",
-          "code_url": "https://github.com/csfive/CS50x/tree/main/03-algorithms"
-        },
-        {
-          "index": "4",
-          "label": "Memory",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/x/weeks/4/",
-          "code": "04-memory",
-          "code_url": "https://github.com/csfive/CS50x/tree/main/04-memory"
-        },
-        {
-          "index": "5",
-          "label": "Data Structures",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/x/weeks/5/",
-          "code": "05-data-structures",
-          "code_url": "https://github.com/csfive/CS50x/tree/main/05-data-structures"
-        },
-        {
-          "index": "6",
-          "label": "Python",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/x/weeks/6/",
-          "code": "06-python",
-          "code_url": "https://github.com/csfive/CS50x/tree/main/06-python"
-        },
-        {
-          "index": "7",
-          "label": "SQL",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/x/weeks/7/",
-          "code": "07-sql",
-          "code_url": "https://github.com/csfive/CS50x/tree/main/07-sql"
-        },
-        {
-          "index": "8",
-          "label": "HTML, CSS, JavaScript",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/x/weeks/8/",
-          "code": "08-web",
-          "code_url": "https://github.com/csfive/CS50x/tree/main/08-web"
-        },
-        {
-          "index": "9",
-          "label": "Flask",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/x/weeks/9/",
-          "code": "09-flask",
-          "code_url": "https://github.com/csfive/CS50x/tree/main/09-flask"
-        },
-        {
-          "index": "10",
-          "label": "The End",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/x/weeks/10/",
-          "code": "",
-          "code_url": ""
-        },
-        {
-          "index": "✦",
-          "label": "Final Project",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/x/project/",
-          "code": "dashboard",
-          "code_url": "https://github.com/csfive/dashboard"
-        }
-      ],
-      "done": 11,
-      "total": 11,
-      "skipped": 1,
-      "current": null,
-      "status": "done"
-    },
-    {
-      "repo": "CS50P",
-      "title": "CS50P",
-      "subtitle": "Python 编程导论",
-      "subtitle_en": "Introduction to Programming with Python",
-      "group": "course",
-      "repo_url": "https://github.com/csfive/CS50P",
-      "notes_url": "https://csfive.org/cs50p/",
-      "items": [
-        {
-          "index": "0",
-          "label": "Functions, Variables",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/python/weeks/0/",
-          "code": "00-functions",
-          "code_url": "https://github.com/csfive/CS50P/tree/main/00-functions"
-        },
-        {
-          "index": "1",
-          "label": "Conditionals",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/python/weeks/1/",
-          "code": "01-conditionals",
-          "code_url": "https://github.com/csfive/CS50P/tree/main/01-conditionals"
-        },
-        {
-          "index": "2",
-          "label": "Loops",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/python/weeks/2/",
-          "code": "02-loops",
-          "code_url": "https://github.com/csfive/CS50P/tree/main/02-loops"
-        },
-        {
-          "index": "3",
-          "label": "Exceptions",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/python/weeks/3/",
-          "code": "03-exceptions",
-          "code_url": "https://github.com/csfive/CS50P/tree/main/03-exceptions"
-        },
-        {
-          "index": "4",
-          "label": "Libraries",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/python/weeks/4/",
-          "code": "04-libraries",
-          "code_url": "https://github.com/csfive/CS50P/tree/main/04-libraries"
-        },
-        {
-          "index": "5",
-          "label": "Unit Tests",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/python/weeks/5/",
-          "code": "05-unit-tests",
-          "code_url": "https://github.com/csfive/CS50P/tree/main/05-unit-tests"
-        },
-        {
-          "index": "6",
-          "label": "File I/O",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/python/weeks/6/",
-          "code": "06-file-io",
-          "code_url": "https://github.com/csfive/CS50P/tree/main/06-file-io"
-        },
-        {
-          "index": "7",
-          "label": "Regular Expressions",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/python/weeks/7/",
-          "code": "07-regex",
-          "code_url": "https://github.com/csfive/CS50P/tree/main/07-regex"
-        },
-        {
-          "index": "8",
-          "label": "Object-Oriented Programming",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/python/weeks/8/",
-          "code": "08-oop",
-          "code_url": "https://github.com/csfive/CS50P/tree/main/08-oop"
-        },
-        {
-          "index": "9",
-          "label": "Et Cetera",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/python/weeks/9/",
-          "code": "",
-          "code_url": ""
-        },
-        {
-          "index": "✦",
-          "label": "Final Project",
-          "state": "✅",
-          "topic_url": "https://cs50.harvard.edu/python/project/",
-          "code": "dashboard",
-          "code_url": "https://github.com/csfive/dashboard/blob/main/scripts/sync_data.py"
-        }
-      ],
-      "done": 11,
-      "total": 11,
-      "skipped": 0,
-      "current": null,
-      "status": "done"
-    },
     {
       "repo": "CS50-2D",
       "title": "CS50 2D",
@@ -407,6 +191,222 @@
         "code_url": "https://github.com/csfive/missing-semester/tree/main/1-command-line-environment"
       },
       "status": "in-progress"
+    },
+    {
+      "repo": "CS50P",
+      "title": "CS50P",
+      "subtitle": "Python 编程导论",
+      "subtitle_en": "Introduction to Programming with Python",
+      "group": "course",
+      "repo_url": "https://github.com/csfive/CS50P",
+      "notes_url": "https://csfive.org/cs50p/",
+      "items": [
+        {
+          "index": "0",
+          "label": "Functions, Variables",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/python/weeks/0/",
+          "code": "00-functions",
+          "code_url": "https://github.com/csfive/CS50P/tree/main/00-functions"
+        },
+        {
+          "index": "1",
+          "label": "Conditionals",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/python/weeks/1/",
+          "code": "01-conditionals",
+          "code_url": "https://github.com/csfive/CS50P/tree/main/01-conditionals"
+        },
+        {
+          "index": "2",
+          "label": "Loops",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/python/weeks/2/",
+          "code": "02-loops",
+          "code_url": "https://github.com/csfive/CS50P/tree/main/02-loops"
+        },
+        {
+          "index": "3",
+          "label": "Exceptions",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/python/weeks/3/",
+          "code": "03-exceptions",
+          "code_url": "https://github.com/csfive/CS50P/tree/main/03-exceptions"
+        },
+        {
+          "index": "4",
+          "label": "Libraries",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/python/weeks/4/",
+          "code": "04-libraries",
+          "code_url": "https://github.com/csfive/CS50P/tree/main/04-libraries"
+        },
+        {
+          "index": "5",
+          "label": "Unit Tests",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/python/weeks/5/",
+          "code": "05-unit-tests",
+          "code_url": "https://github.com/csfive/CS50P/tree/main/05-unit-tests"
+        },
+        {
+          "index": "6",
+          "label": "File I/O",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/python/weeks/6/",
+          "code": "06-file-io",
+          "code_url": "https://github.com/csfive/CS50P/tree/main/06-file-io"
+        },
+        {
+          "index": "7",
+          "label": "Regular Expressions",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/python/weeks/7/",
+          "code": "07-regex",
+          "code_url": "https://github.com/csfive/CS50P/tree/main/07-regex"
+        },
+        {
+          "index": "8",
+          "label": "Object-Oriented Programming",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/python/weeks/8/",
+          "code": "08-oop",
+          "code_url": "https://github.com/csfive/CS50P/tree/main/08-oop"
+        },
+        {
+          "index": "9",
+          "label": "Et Cetera",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/python/weeks/9/",
+          "code": "",
+          "code_url": ""
+        },
+        {
+          "index": "✦",
+          "label": "Final Project",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/python/project/",
+          "code": "dashboard",
+          "code_url": "https://github.com/csfive/dashboard/blob/main/scripts/sync_data.py"
+        }
+      ],
+      "done": 11,
+      "total": 11,
+      "skipped": 0,
+      "current": null,
+      "status": "done"
+    },
+    {
+      "repo": "CS50x",
+      "title": "CS50x",
+      "subtitle": "计算机科学导论",
+      "subtitle_en": "Introduction to Computer Science",
+      "group": "course",
+      "repo_url": "https://github.com/csfive/CS50x",
+      "notes_url": "https://csfive.org/cs50x/",
+      "items": [
+        {
+          "index": "0",
+          "label": "Scratch",
+          "state": "⏭️",
+          "topic_url": "https://cs50.harvard.edu/x/weeks/0/",
+          "code": "",
+          "code_url": ""
+        },
+        {
+          "index": "1",
+          "label": "C",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/x/weeks/1/",
+          "code": "01-c",
+          "code_url": "https://github.com/csfive/CS50x/tree/main/01-c"
+        },
+        {
+          "index": "2",
+          "label": "Arrays",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/x/weeks/2/",
+          "code": "02-arrays",
+          "code_url": "https://github.com/csfive/CS50x/tree/main/02-arrays"
+        },
+        {
+          "index": "3",
+          "label": "Algorithms",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/x/weeks/3/",
+          "code": "03-algorithms",
+          "code_url": "https://github.com/csfive/CS50x/tree/main/03-algorithms"
+        },
+        {
+          "index": "4",
+          "label": "Memory",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/x/weeks/4/",
+          "code": "04-memory",
+          "code_url": "https://github.com/csfive/CS50x/tree/main/04-memory"
+        },
+        {
+          "index": "5",
+          "label": "Data Structures",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/x/weeks/5/",
+          "code": "05-data-structures",
+          "code_url": "https://github.com/csfive/CS50x/tree/main/05-data-structures"
+        },
+        {
+          "index": "6",
+          "label": "Python",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/x/weeks/6/",
+          "code": "06-python",
+          "code_url": "https://github.com/csfive/CS50x/tree/main/06-python"
+        },
+        {
+          "index": "7",
+          "label": "SQL",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/x/weeks/7/",
+          "code": "07-sql",
+          "code_url": "https://github.com/csfive/CS50x/tree/main/07-sql"
+        },
+        {
+          "index": "8",
+          "label": "HTML, CSS, JavaScript",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/x/weeks/8/",
+          "code": "08-web",
+          "code_url": "https://github.com/csfive/CS50x/tree/main/08-web"
+        },
+        {
+          "index": "9",
+          "label": "Flask",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/x/weeks/9/",
+          "code": "09-flask",
+          "code_url": "https://github.com/csfive/CS50x/tree/main/09-flask"
+        },
+        {
+          "index": "10",
+          "label": "The End",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/x/weeks/10/",
+          "code": "",
+          "code_url": ""
+        },
+        {
+          "index": "✦",
+          "label": "Final Project",
+          "state": "✅",
+          "topic_url": "https://cs50.harvard.edu/x/project/",
+          "code": "dashboard",
+          "code_url": "https://github.com/csfive/dashboard"
+        }
+      ],
+      "done": 11,
+      "total": 11,
+      "skipped": 1,
+      "current": null,
+      "status": "done"
     }
   ]
 }
