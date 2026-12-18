@@ -1,6 +1,6 @@
 {
   "owner": "csfive",
-  "synced_at": "2026-12-18T04:57:04Z",
+  "synced_at": "2026-12-18T07:39:30Z",
   "courses": [
     {
       "repo": "CS50x",
@@ -206,24 +206,17 @@
         {
           "index": "✦",
           "label": "Final Project",
-          "state": "⏸️",
+          "state": "✅",
           "topic_url": "https://cs50.harvard.edu/python/project/",
-          "code": "",
-          "code_url": ""
+          "code": "dashboard",
+          "code_url": "https://github.com/csfive/dashboard/blob/main/scripts/sync_data.py"
         }
       ],
-      "done": 10,
+      "done": 11,
       "total": 11,
       "skipped": 0,
-      "current": {
-        "index": "✦",
-        "label": "Final Project",
-        "state": "⏸️",
-        "topic_url": "https://cs50.harvard.edu/python/project/",
-        "code": "",
-        "code_url": ""
-      },
-      "status": "paused"
+      "current": null,
+      "status": "done"
     },
     {
       "repo": "CS50-2D",
@@ -261,10 +254,10 @@
         {
           "index": "3",
           "label": "Match 3",
-          "state": "⬜",
+          "state": "🚧",
           "topic_url": "https://cs50.harvard.edu/games/weeks/3/",
-          "code": "",
-          "code_url": ""
+          "code": "03-match",
+          "code_url": "https://github.com/csfive/CS50-2D/tree/main/03-match"
         },
         {
           "index": "4",
@@ -313,10 +306,10 @@
       "current": {
         "index": "3",
         "label": "Match 3",
-        "state": "⬜",
+        "state": "🚧",
         "topic_url": "https://cs50.harvard.edu/games/weeks/3/",
-        "code": "",
-        "code_url": ""
+        "code": "03-match",
+        "code_url": "https://github.com/csfive/CS50-2D/tree/main/03-match"
       },
       "status": "in-progress"
     },
@@ -340,10 +333,10 @@
         {
           "index": "1",
           "label": "Command-line Environment",
-          "state": "⬜",
+          "state": "🚧",
           "topic_url": "https://missing.csail.mit.edu/2026/command-line-environment/",
-          "code": "",
-          "code_url": ""
+          "code": "1-command-line-environment",
+          "code_url": "https://github.com/csfive/missing-semester/tree/main/1-command-line-environment"
         },
         {
           "index": "2",
@@ -408,10 +401,10 @@
       "current": {
         "index": "1",
         "label": "Command-line Environment",
-        "state": "⬜",
+        "state": "🚧",
         "topic_url": "https://missing.csail.mit.edu/2026/command-line-environment/",
-        "code": "",
-        "code_url": ""
+        "code": "1-command-line-environment",
+        "code_url": "https://github.com/csfive/missing-semester/tree/main/1-command-line-environment"
       },
       "status": "in-progress"
     }

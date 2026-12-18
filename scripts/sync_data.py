@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 OWNER = "csfive"
-DEFAULT_AUTHORS = ("mancuoj", "clcs")
+DEFAULT_AUTHORS: tuple[str, ...] = ()
 
 VALID_STATES = ("✅", "🚧", "⏸️", "⬜", "⏭️")
 
@@ -79,6 +79,7 @@ TRACKED_REPOS: tuple[RepoSpec, ...] = (
     # Commit-only project repos (counted in heatmap & streak, not shown as courses)
     RepoSpec(repo="composing-programs-zh", group="project", local_dir="composing-programs-zh"),
     RepoSpec(repo="home", group="project", local_dir="csfive-home"),
+    RepoSpec(repo="dashboard", group="project", local_dir="dashboard"),
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -298,7 +299,7 @@ def read_readme(spec: RepoSpec, source: str, sibling_root: Path, owner: str = OW
 
 
 def read_local_commits(
-    spec: RepoSpec, sibling_root: Path, authors: tuple[str, ...]
+    spec: RepoSpec, sibling_root: Path, authors: tuple[str, ...] = ()
 ) -> list[dict[str, Any]]:
     repo_dir = sibling_root / spec.local_dir
     if not (repo_dir / ".git").exists():
@@ -315,7 +316,7 @@ def read_local_commits(
         if len(parts) != 4:
             continue
         sha, raw_date, committer, msg = parts
-        if not is_personal_author(committer, authors):
+        if authors and not is_personal_author(committer, authors):
             continue
         out.append(
             {
@@ -331,13 +332,17 @@ def read_local_commits(
 
 
 def read_github_commits(
-    spec: RepoSpec, owner: str, authors: tuple[str, ...], max_pages: int = 10
+    spec: RepoSpec, owner: str, authors: tuple[str, ...] = (), max_pages: int = 20
 ) -> list[dict[str, Any]]:
     seen: set[str] = set()
     out: list[dict[str, Any]] = []
-    for author in authors:
+    author_queries: tuple[str | None, ...] = authors if authors else (None,)
+    for author in author_queries:
         for page in range(1, max_pages + 1):
-            qs = urllib.parse.urlencode({"author": author, "per_page": 100, "page": page})
+            params: dict[str, Any] = {"per_page": 100, "page": page}
+            if author:
+                params["author"] = author
+            qs = urllib.parse.urlencode(params)
             url = f"https://api.github.com/repos/{owner}/{spec.repo}/commits?{qs}"
             req = urllib.request.Request(url, headers=_github_headers())
             try:
@@ -345,7 +350,7 @@ def read_github_commits(
                     rows = json.loads(resp.read().decode("utf-8"))
             except urllib.error.HTTPError as exc:
                 print(
-                    f"warn: GitHub commits fetch failed for {spec.repo} ({author}): {exc}",
+                    f"warn: GitHub commits fetch failed for {spec.repo} ({author or 'all'}): {exc}",
                     file=sys.stderr,
                 )
                 break
@@ -358,7 +363,7 @@ def read_github_commits(
                 commit_info = row.get("commit", {})
                 author_info = commit_info.get("author") or {}
                 login = (row.get("author") or {}).get("login") or author_info.get("name") or ""
-                if not is_personal_author(login, authors):
+                if authors and not is_personal_author(login, authors):
                     continue
                 raw_date = author_info.get("date")
                 msg = (commit_info.get("message") or "").splitlines()[0].strip()
@@ -418,7 +423,7 @@ def sync(
     }
     commits_payload = {
         "owner": owner,
-        "author": ",".join(authors),
+        "author": ",".join(authors) if authors else "all",
         "synced_at": synced_at,
         "commits": commits,
     }
@@ -444,11 +449,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--authors",
-        default=",".join(DEFAULT_AUTHORS),
-        help="Comma-separated commit authors to keep.",
+        default="",
+        help="Optional comma-separated commit authors to keep (default: all).",
     )
     args = parser.parse_args(argv)
-    authors = tuple(a.strip() for a in args.authors.split(",") if a.strip()) or DEFAULT_AUTHORS
+    authors = tuple(a.strip() for a in args.authors.split(",") if a.strip())
 
     courses_payload, commits_payload = sync(source=args.source, authors=authors)
     commits = commits_payload["commits"]
@@ -456,7 +461,7 @@ def main(argv: list[str] | None = None) -> int:
     cur_streak, max_streak = compute_streaks({c["date"][:10] for c in commits}, ref_day)
 
     print(
-        f"Synced {len(commits)} commits for {','.join(authors)} "
+        f"Synced {len(commits)} commits ({','.join(authors) if authors else 'all'}) "
         f"| streak {cur_streak}d (best {max_streak}d)",
         file=sys.stderr,
     )
