@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Sync CS Five course progress and personal commit history into public/data/.
+"""Sync CS Five course progress and commit activity into public/data/dashboard.json.
 
 Reads local sibling repos under ../ by default (fast, offline-friendly), and
-falls back to GitHub REST API / raw.githubusercontent.com when running in CI or
-when a local repo is absent.
+falls back to GitHub REST API / raw.githubusercontent.com in CI or when a
+local repo is absent.
 """
 
 from __future__ import annotations
@@ -23,9 +23,15 @@ from pathlib import Path
 from typing import Any
 
 OWNER = "csfive"
-DEFAULT_AUTHORS: tuple[str, ...] = ()
-
+HEAT_WEEKS = 26
 VALID_STATES = ("✅", "🚧", "⏸️", "⬜", "⏭️")
+STATUS_ORDER = {
+    "in-progress": 0,
+    "paused": 1,
+    "not-started": 2,
+    "done": 3,
+    "unknown": 4,
+}
 
 
 @dataclass(frozen=True)
@@ -153,11 +159,7 @@ def parse_readme_items(md: str, owner: str, repo: str) -> list[dict[str, str]]:
     return items
 
 
-def summarize_course(
-    spec: RepoSpec,
-    md: str | None,
-    owner: str = OWNER,
-) -> dict[str, Any]:
+def summarize_course(spec: RepoSpec, md: str | None, owner: str = OWNER) -> dict[str, Any]:
     repo_url = f"https://github.com/{owner}/{spec.repo}"
     if md is None:
         return {
@@ -165,14 +167,12 @@ def summarize_course(
             "title": spec.title,
             "subtitle": spec.subtitle,
             "subtitle_en": spec.subtitle_en,
-            "group": "course",
             "repo_url": repo_url,
             "notes_url": spec.notes_url,
             "items": [],
             "done": 0,
             "total": 0,
             "skipped": 0,
-            "current": None,
             "status": "unknown",
         }
 
@@ -198,46 +198,36 @@ def summarize_course(
     else:
         status = "not-started"
 
+    # Promote the active ⬜ chapter to 🚧 / ⏸️ so the UI renders consistent item states.
+    if current is not None and current["state"] == "⬜":
+        if status == "in-progress":
+            current["state"] = "🚧"
+        elif status == "paused":
+            current["state"] = "⏸️"
+
     return {
         "repo": spec.repo,
         "title": spec.title,
         "subtitle": spec.subtitle,
         "subtitle_en": spec.subtitle_en,
-        "group": "course",
         "repo_url": repo_url,
         "notes_url": extract_notes_url(md, spec.notes_url),
         "items": items,
         "done": done,
         "total": total,
         "skipped": skipped,
-        "current": current,
         "status": status,
     }
 
 
-def is_personal_author(
-    author: str, expected: tuple[str, ...] | list[str] | str = DEFAULT_AUTHORS
-) -> bool:
-    """Keep only commits authored by the target user(s), excluding all bots."""
-    clean = author.strip().lower()
-    if not clean or "[bot]" in clean:
-        return False
-    allowed = (expected,) if isinstance(expected, str) else expected
-    return clean in {a.strip().lower() for a in allowed}
-
-
-def to_utc_iso(raw_date: str) -> str:
-    """Normalize any ISO-8601 timestamp into UTC YYYY-MM-DDTHH:MM:SSZ."""
+def to_utc_day(raw_date: str) -> str:
+    """Normalize any ISO-8601 timestamp into UTC YYYY-MM-DD."""
     parsed = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
-    return parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return parsed.astimezone(timezone.utc).strftime("%Y-%m-%d")
 
 
 def compute_streaks(day_strings: set[str], reference_day: str) -> tuple[int, int]:
-    """Return (current_streak, longest_streak) relative to reference_day.
-
-    Current streak stays active if the user committed on reference_day or
-    reference_day - 1 day; once a full day is missed, current_streak is 0.
-    """
+    """Return (current_streak, longest_streak) relative to reference_day."""
     if not day_strings:
         return 0, 0
 
@@ -298,91 +288,46 @@ def read_readme(spec: RepoSpec, source: str, sibling_root: Path, owner: str = OW
         return None
 
 
-def read_local_commits(
-    spec: RepoSpec, sibling_root: Path, authors: tuple[str, ...] = ()
-) -> list[dict[str, Any]]:
+def read_local_commit_days(spec: RepoSpec, sibling_root: Path) -> list[str]:
     repo_dir = sibling_root / spec.local_dir
     if not (repo_dir / ".git").exists():
         return []
     proc = subprocess.run(
-        ["git", "-C", str(repo_dir), "log", "--format=%h%x1f%aI%x1f%an%x1f%s"],
+        ["git", "-C", str(repo_dir), "log", "--format=%aI"],
         capture_output=True,
         text=True,
         check=True,
     )
-    out: list[dict[str, Any]] = []
-    for line in proc.stdout.splitlines():
-        parts = line.split("\x1f", 3)
-        if len(parts) != 4:
-            continue
-        sha, raw_date, committer, msg = parts
-        if authors and not is_personal_author(committer, authors):
-            continue
-        out.append(
-            {
-                "repo": spec.repo,
-                "group": spec.group,
-                "sha": sha,
-                "date": to_utc_iso(raw_date),
-                "author": committer.strip(),
-                "msg": msg.strip(),
-            }
-        )
-    return out
+    return [to_utc_day(line.strip()) for line in proc.stdout.splitlines() if line.strip()]
 
 
-def read_github_commits(
-    spec: RepoSpec, owner: str, authors: tuple[str, ...] = (), max_pages: int = 20
-) -> list[dict[str, Any]]:
+def read_github_commit_days(spec: RepoSpec, owner: str, max_pages: int = 20) -> list[str]:
     seen: set[str] = set()
-    out: list[dict[str, Any]] = []
-    author_queries: tuple[str | None, ...] = authors if authors else (None,)
-    for author in author_queries:
-        for page in range(1, max_pages + 1):
-            params: dict[str, Any] = {"per_page": 100, "page": page}
-            if author:
-                params["author"] = author
-            qs = urllib.parse.urlencode(params)
-            url = f"https://api.github.com/repos/{owner}/{spec.repo}/commits?{qs}"
-            req = urllib.request.Request(url, headers=_github_headers())
-            try:
-                with urllib.request.urlopen(req, timeout=20) as resp:
-                    rows = json.loads(resp.read().decode("utf-8"))
-            except urllib.error.HTTPError as exc:
-                print(
-                    f"warn: GitHub commits fetch failed for {spec.repo} ({author or 'all'}): {exc}",
-                    file=sys.stderr,
-                )
-                break
-            if not rows:
-                break
-            for row in rows:
-                sha = row["sha"][:7]
-                if sha in seen:
-                    continue
-                commit_info = row.get("commit", {})
-                author_info = commit_info.get("author") or {}
-                login = (row.get("author") or {}).get("login") or author_info.get("name") or ""
-                if authors and not is_personal_author(login, authors):
-                    continue
-                raw_date = author_info.get("date")
-                msg = (commit_info.get("message") or "").splitlines()[0].strip()
-                if not raw_date or not msg:
-                    continue
-                seen.add(sha)
-                out.append(
-                    {
-                        "repo": spec.repo,
-                        "group": spec.group,
-                        "sha": sha,
-                        "date": to_utc_iso(raw_date),
-                        "author": login,
-                        "msg": msg,
-                    }
-                )
-            if len(rows) < 100:
-                break
-    return out
+    days: list[str] = []
+    for page in range(1, max_pages + 1):
+        qs = urllib.parse.urlencode({"per_page": 100, "page": page})
+        url = f"https://api.github.com/repos/{owner}/{spec.repo}/commits?{qs}"
+        req = urllib.request.Request(url, headers=_github_headers())
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                rows = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            print(f"warn: GitHub commits fetch failed for {spec.repo}: {exc}", file=sys.stderr)
+            break
+        if not rows:
+            break
+        for row in rows:
+            sha = row.get("sha", "")
+            if not sha or sha in seen:
+                continue
+            raw_date = (row.get("commit") or {}).get("author", {}).get("date")
+            if not raw_date:
+                continue
+            seen.add(sha)
+            days.append(to_utc_day(raw_date))
+        if len(rows) < 100:
+            break
+    return days
 
 
 def sync(
@@ -391,83 +336,132 @@ def sync(
     sibling_root: Path | None = None,
     out_dir: Path = DATA_DIR,
     owner: str = OWNER,
-    authors: tuple[str, ...] = DEFAULT_AUTHORS,
     now_utc: datetime | None = None,
-) -> tuple[dict[str, Any], dict[str, Any]]:
+) -> dict[str, Any]:
     sibling = sibling_root or ROOT.parent
     synced_at = (now_utc or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-    courses: list[dict[str, Any]] = []
-    commits: list[dict[str, Any]] = []
+    synced_day = synced_at[:10]
 
     effective_source = "github" if (source == "auto" and os.environ.get("GITHUB_ACTIONS")) else source
+
+    courses: list[dict[str, Any]] = []
+    repo_commit_days: list[tuple[RepoSpec, list[str]]] = []
 
     for spec in TRACKED_REPOS:
         if spec.group == "course":
             md = read_readme(spec, effective_source, sibling, owner=owner)
             courses.append(summarize_course(spec, md, owner=owner))
 
-        repo_commits: list[dict[str, Any]] = []
         if effective_source in ("local", "auto") and (sibling / spec.local_dir / ".git").exists():
-            repo_commits = read_local_commits(spec, sibling, authors=authors)
+            commit_days = read_local_commit_days(spec, sibling)
         elif effective_source != "local":
-            repo_commits = read_github_commits(spec, owner=owner, authors=authors)
-        commits.extend(repo_commits)
+            commit_days = read_github_commit_days(spec, owner=owner)
+        else:
+            commit_days = []
+        repo_commit_days.append((spec, commit_days))
 
-    commits.sort(key=lambda c: c["date"], reverse=True)
+    courses.sort(key=lambda c: STATUS_ORDER.get(c["status"], 4))
 
-    courses_payload = {
+    all_day_set: set[str] = set()
+    latest_repo_day: dict[str, str] = {}
+    latest_commit_day: str | None = None
+
+    for spec, commit_days in repo_commit_days:
+        for d in commit_days:
+            all_day_set.add(d)
+            if latest_commit_day is None or d > latest_commit_day:
+                latest_commit_day = d
+            if spec.repo not in latest_repo_day or d > latest_repo_day[spec.repo]:
+                latest_repo_day[spec.repo] = d
+
+    reference_day = (
+        latest_commit_day if (latest_commit_day and latest_commit_day > synced_day) else synced_day
+    )
+    ref_date = date.fromisoformat(reference_day)
+    heat_start_date = ref_date - timedelta(days=ref_date.weekday() + (HEAT_WEEKS - 1) * 7)
+    heat_start_day = heat_start_date.isoformat()
+    heat_start_ms = int(
+        datetime(
+            heat_start_date.year,
+            heat_start_date.month,
+            heat_start_date.day,
+            tzinfo=timezone.utc,
+        ).timestamp()
+        * 1000
+    )
+
+    days: dict[str, int] = {}
+    course_days: dict[str, int] = {}
+    repo_days: dict[str, dict[str, int]] = {}
+    repo_window_counts: dict[str, int] = {}
+    window_course = 0
+    window_project = 0
+
+    for spec, commit_days in repo_commit_days:
+        for d in commit_days:
+            if d < heat_start_day or d > reference_day:
+                continue
+            days[d] = days.get(d, 0) + 1
+            if spec.group == "course":
+                window_course += 1
+                course_days[d] = course_days.get(d, 0) + 1
+                by_repo = repo_days.setdefault(spec.repo, {})
+                by_repo[d] = by_repo.get(d, 0) + 1
+                repo_window_counts[spec.repo] = repo_window_counts.get(spec.repo, 0) + 1
+            else:
+                window_project += 1
+
+    total_done = sum(c["done"] for c in courses)
+    total_lessons = sum(c["total"] for c in courses)
+    completion_pct = round((total_done / total_lessons) * 100) if total_lessons > 0 else 0
+    cur_streak, best_streak = compute_streaks(all_day_set, reference_day)
+
+    payload: dict[str, Any] = {
         "owner": owner,
-        "synced_at": synced_at,
+        "syncedAt": synced_at,
+        "referenceDay": reference_day,
+        "heatStartMs": heat_start_ms,
         "courses": courses,
-    }
-    commits_payload = {
-        "owner": owner,
-        "author": ",".join(authors) if authors else "all",
-        "synced_at": synced_at,
-        "commits": commits,
+        "latestRepoDay": latest_repo_day,
+        "totalDone": total_done,
+        "totalLessons": total_lessons,
+        "completionPct": completion_pct,
+        "streak": cur_streak,
+        "bestStreak": best_streak,
+        "windowCourse": window_course,
+        "windowProject": window_project,
+        "days": dict(sorted(days.items())),
+        "courseDays": dict(sorted(course_days.items())),
+        "repoDays": {k: dict(sorted(v.items())) for k, v in repo_days.items()},
+        "repoWindowCounts": repo_window_counts,
     }
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "courses.json").write_text(
-        json.dumps(courses_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    (out_dir / "dashboard.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    (out_dir / "commits.json").write_text(
-        json.dumps(commits_payload, ensure_ascii=False, separators=(",", ":")) + "\n",
-        encoding="utf-8",
-    )
-    return courses_payload, commits_payload
+    return payload
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Sync CS Five courses and personal commits.")
+    parser = argparse.ArgumentParser(description="Sync CS Five dashboard snapshot.")
     parser.add_argument(
         "--source",
         choices=("auto", "local", "github"),
         default="auto",
         help="Data source mode (default: auto).",
     )
-    parser.add_argument(
-        "--authors",
-        default="",
-        help="Optional comma-separated commit authors to keep (default: all).",
-    )
     args = parser.parse_args(argv)
-    authors = tuple(a.strip() for a in args.authors.split(",") if a.strip())
 
-    courses_payload, commits_payload = sync(source=args.source, authors=authors)
-    commits = commits_payload["commits"]
-    ref_day = commits_payload["synced_at"][:10]
-    cur_streak, max_streak = compute_streaks({c["date"][:10] for c in commits}, ref_day)
-
+    payload = sync(source=args.source)
+    total_win = payload["windowCourse"] + payload["windowProject"]
     print(
-        f"Synced {len(commits)} commits ({','.join(authors) if authors else 'all'}) "
-        f"| streak {cur_streak}d (best {max_streak}d)",
+        f"Synced {total_win} commits in 26w ({payload['windowCourse']} course, "
+        f"{payload['windowProject']} project) | streak {payload['streak']}d (best {payload['bestStreak']}d)",
         file=sys.stderr,
     )
-    for c in courses_payload["courses"]:
-        if c["group"] == "course":
-            print(f"  {c['repo']:<18} {c['done']:>2}/{c['total']:<2}  {c['status']}", file=sys.stderr)
+    for c in payload["courses"]:
+        print(f"  {c['repo']:<18} {c['done']:>2}/{c['total']:<2}  {c['status']}", file=sys.stderr)
     return 0
 
 

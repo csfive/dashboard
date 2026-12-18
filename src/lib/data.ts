@@ -1,5 +1,3 @@
-export type RepoGroup = "course" | "project";
-
 export type CourseItemState = "✅" | "🚧" | "⏸️" | "⬜" | "⏭️";
 
 export type CourseItem = {
@@ -18,14 +16,12 @@ export type Course = {
   title: string;
   subtitle: string;
   subtitle_en?: string;
-  group: RepoGroup;
   repo_url: string;
   notes_url: string;
   items: CourseItem[];
   done: number;
   total: number;
   skipped: number;
-  current: CourseItem | null;
   status: CourseStatus;
 };
 

@@ -1,13 +1,14 @@
 {
   "owner": "csfive",
-  "synced_at": "2026-12-18T07:41:31Z",
+  "syncedAt": "2026-12-18T08:46:14Z",
+  "referenceDay": "2026-12-18",
+  "heatStartMs": 1782086400000,
   "courses": [
     {
       "repo": "CS50-2D",
       "title": "CS50 2D",
       "subtitle": "2D 游戏开发导论",
       "subtitle_en": "Introduction to Game Development",
-      "group": "course",
       "repo_url": "https://github.com/csfive/CS50-2D",
       "notes_url": "https://csfive.org/cs50-2d/",
       "items": [
@@ -87,14 +88,6 @@
       "done": 3,
       "total": 9,
       "skipped": 0,
-      "current": {
-        "index": "3",
-        "label": "Match 3",
-        "state": "🚧",
-        "topic_url": "https://cs50.harvard.edu/games/weeks/3/",
-        "code": "03-match",
-        "code_url": "https://github.com/csfive/CS50-2D/tree/main/03-match"
-      },
       "status": "in-progress"
     },
     {
@@ -102,7 +95,6 @@
       "title": "Missing Semester",
       "subtitle": "计算机教育中缺失的一课",
       "subtitle_en": "The Missing Semester of Your CS Education",
-      "group": "course",
       "repo_url": "https://github.com/csfive/missing-semester",
       "notes_url": "https://csfive.org/missing-semester/",
       "items": [
@@ -182,14 +174,6 @@
       "done": 1,
       "total": 9,
       "skipped": 0,
-      "current": {
-        "index": "1",
-        "label": "Command-line Environment",
-        "state": "🚧",
-        "topic_url": "https://missing.csail.mit.edu/2026/command-line-environment/",
-        "code": "1-command-line-environment",
-        "code_url": "https://github.com/csfive/missing-semester/tree/main/1-command-line-environment"
-      },
       "status": "in-progress"
     },
     {
@@ -197,7 +181,6 @@
       "title": "CS50P",
       "subtitle": "Python 编程导论",
       "subtitle_en": "Introduction to Programming with Python",
-      "group": "course",
       "repo_url": "https://github.com/csfive/CS50P",
       "notes_url": "https://csfive.org/cs50p/",
       "items": [
@@ -293,7 +276,6 @@
       "done": 11,
       "total": 11,
       "skipped": 0,
-      "current": null,
       "status": "done"
     },
     {
@@ -301,7 +283,6 @@
       "title": "CS50x",
       "subtitle": "计算机科学导论",
       "subtitle_en": "Introduction to Computer Science",
-      "group": "course",
       "repo_url": "https://github.com/csfive/CS50x",
       "notes_url": "https://csfive.org/cs50x/",
       "items": [
@@ -405,8 +386,125 @@
       "done": 11,
       "total": 11,
       "skipped": 1,
-      "current": null,
       "status": "done"
     }
-  ]
+  ],
+  "latestRepoDay": {
+    "CS50-2D": "2026-12-17",
+    "missing-semester": "2026-12-13",
+    "CS50P": "2026-12-18",
+    "CS50x": "2026-12-13",
+    "composing-programs-zh": "2026-12-16",
+    "home": "2026-12-16",
+    "dashboard": "2026-12-18"
+  },
+  "totalDone": 26,
+  "totalLessons": 40,
+  "completionPct": 65,
+  "streak": 6,
+  "bestStreak": 11,
+  "windowCourse": 72,
+  "windowProject": 351,
+  "days": {
+    "2026-06-29": 1,
+    "2026-07-06": 1,
+    "2026-07-13": 1,
+    "2026-07-28": 1,
+    "2026-08-03": 1,
+    "2026-08-10": 1,
+    "2026-08-17": 1,
+    "2026-09-03": 2,
+    "2026-09-07": 1,
+    "2026-09-18": 1,
+    "2026-09-21": 1,
+    "2026-09-28": 1,
+    "2026-10-05": 5,
+    "2026-10-12": 64,
+    "2026-10-19": 22,
+    "2026-10-20": 10,
+    "2026-10-21": 20,
+    "2026-10-22": 7,
+    "2026-10-23": 8,
+    "2026-10-24": 2,
+    "2026-10-26": 4,
+    "2026-10-27": 1,
+    "2026-11-02": 2,
+    "2026-11-03": 1,
+    "2026-11-04": 4,
+    "2026-11-06": 9,
+    "2026-11-09": 3,
+    "2026-11-12": 2,
+    "2026-11-13": 14,
+    "2026-11-16": 2,
+    "2026-11-22": 2,
+    "2026-11-23": 5,
+    "2026-11-25": 20,
+    "2026-11-26": 2,
+    "2026-11-28": 17,
+    "2026-11-29": 4,
+    "2026-11-30": 4,
+    "2026-12-01": 1,
+    "2026-12-02": 33,
+    "2026-12-03": 3,
+    "2026-12-04": 8,
+    "2026-12-05": 20,
+    "2026-12-06": 28,
+    "2026-12-07": 3,
+    "2026-12-08": 11,
+    "2026-12-13": 24,
+    "2026-12-14": 13,
+    "2026-12-15": 12,
+    "2026-12-16": 11,
+    "2026-12-17": 3,
+    "2026-12-18": 6
+  },
+  "courseDays": {
+    "2026-11-23": 2,
+    "2026-11-25": 3,
+    "2026-11-26": 1,
+    "2026-11-28": 8,
+    "2026-12-02": 8,
+    "2026-12-03": 1,
+    "2026-12-05": 9,
+    "2026-12-06": 18,
+    "2026-12-08": 7,
+    "2026-12-13": 2,
+    "2026-12-15": 10,
+    "2026-12-17": 2,
+    "2026-12-18": 1
+  },
+  "repoDays": {
+    "CS50-2D": {
+      "2026-12-08": 1,
+      "2026-12-15": 10,
+      "2026-12-17": 2
+    },
+    "missing-semester": {
+      "2026-12-08": 1,
+      "2026-12-13": 1
+    },
+    "CS50P": {
+      "2026-12-06": 10,
+      "2026-12-08": 2,
+      "2026-12-18": 1
+    },
+    "CS50x": {
+      "2026-11-23": 2,
+      "2026-11-25": 3,
+      "2026-11-26": 1,
+      "2026-11-28": 8,
+      "2026-12-02": 8,
+      "2026-12-03": 1,
+      "2026-12-05": 9,
+      "2026-12-06": 8,
+      "2026-12-08": 3,
+      "2026-12-13": 1
+    }
+  },
+  "repoWindowCounts": {
+    "CS50-2D": 13,
+    "missing-semester": 2,
+    "CS50P": 13,
+    "CS50x": 44
+  }
 }
