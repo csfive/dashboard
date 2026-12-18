@@ -1,6 +1,6 @@
 {
   "owner": "csfive",
-  "synced_at": "2026-12-17T05:32:32Z",
+  "synced_at": "2026-12-18T04:57:04Z",
   "courses": [
     {
       "repo": "CS50x",
@@ -253,7 +253,7 @@
         {
           "index": "2",
           "label": "Breakout",
-          "state": "🚧",
+          "state": "✅",
           "topic_url": "https://cs50.harvard.edu/games/weeks/2/",
           "code": "02-breakout",
           "code_url": "https://github.com/csfive/CS50-2D/tree/main/02-breakout"
@@ -307,16 +307,16 @@
           "code_url": ""
         }
       ],
-      "done": 2,
+      "done": 3,
       "total": 9,
       "skipped": 0,
       "current": {
-        "index": "2",
-        "label": "Breakout",
-        "state": "🚧",
-        "topic_url": "https://cs50.harvard.edu/games/weeks/2/",
-        "code": "02-breakout",
-        "code_url": "https://github.com/csfive/CS50-2D/tree/main/02-breakout"
+        "index": "3",
+        "label": "Match 3",
+        "state": "⬜",
+        "topic_url": "https://cs50.harvard.edu/games/weeks/3/",
+        "code": "",
+        "code_url": ""
       },
       "status": "in-progress"
     },
