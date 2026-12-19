@@ -1,7 +1,7 @@
 {
   "owner": "csfive",
-  "syncedAt": "2026-12-18T10:58:49Z",
-  "referenceDay": "2026-12-18",
+  "syncedAt": "2026-12-19T04:50:09Z",
+  "referenceDay": "2026-12-19",
   "heatStartMs": 1782086400000,
   "courses": [
     {
@@ -41,8 +41,8 @@
           "label": "Match 3",
           "state": "🚧",
           "topic_url": "https://cs50.harvard.edu/games/weeks/3/",
-          "code": "03-match",
-          "code_url": "https://github.com/csfive/CS50-2D/tree/main/03-match"
+          "code": "",
+          "code_url": ""
         },
         {
           "index": "4",
@@ -111,8 +111,8 @@
           "label": "Command-line Environment",
           "state": "🚧",
           "topic_url": "https://missing.csail.mit.edu/2026/command-line-environment/",
-          "code": "1-command-line-environment",
-          "code_url": "https://github.com/csfive/missing-semester/tree/main/1-command-line-environment"
+          "code": "",
+          "code_url": ""
         },
         {
           "index": "2",
@@ -398,7 +398,7 @@
     "home": "2026-12-16",
     "dashboard": "2026-12-18",
     "workflows": "2026-12-16",
-    "books": "2026-07-28",
+    "books": "2026-12-18",
     ".github": "2026-12-16"
   },
   "totalDone": 26,
@@ -407,7 +407,7 @@
   "streak": 6,
   "bestStreak": 11,
   "windowCourse": 72,
-  "windowProject": 361,
+  "windowProject": 363,
   "days": {
     "2026-06-29": 1,
     "2026-07-06": 1,
@@ -459,7 +459,7 @@
     "2026-12-15": 12,
     "2026-12-16": 16,
     "2026-12-17": 3,
-    "2026-12-18": 8
+    "2026-12-18": 10
   },
   "courseDays": {
     "2026-11-23": 2,
