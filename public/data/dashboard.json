@@ -1,7 +1,7 @@
 {
   "owner": "csfive",
-  "syncedAt": "2026-12-19T04:50:09Z",
-  "referenceDay": "2026-12-19",
+  "syncedAt": "2026-12-20T04:39:28Z",
+  "referenceDay": "2026-12-20",
   "heatStartMs": 1782086400000,
   "courses": [
     {
@@ -394,9 +394,9 @@
     "missing-semester": "2026-12-13",
     "CS50P": "2026-12-18",
     "CS50x": "2026-12-13",
-    "composing-programs-zh": "2026-12-16",
-    "home": "2026-12-16",
-    "dashboard": "2026-12-18",
+    "composing-programs-zh": "2026-12-19",
+    "home": "2026-12-19",
+    "dashboard": "2026-12-20",
     "workflows": "2026-12-16",
     "books": "2026-12-18",
     ".github": "2026-12-16"
@@ -404,10 +404,10 @@
   "totalDone": 26,
   "totalLessons": 40,
   "completionPct": 65,
-  "streak": 6,
+  "streak": 8,
   "bestStreak": 11,
   "windowCourse": 72,
-  "windowProject": 363,
+  "windowProject": 371,
   "days": {
     "2026-06-29": 1,
     "2026-07-06": 1,
@@ -459,7 +459,9 @@
     "2026-12-15": 12,
     "2026-12-16": 16,
     "2026-12-17": 3,
-    "2026-12-18": 10
+    "2026-12-18": 10,
+    "2026-12-19": 7,
+    "2026-12-20": 1
   },
   "courseDays": {
     "2026-11-23": 2,
