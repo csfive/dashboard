@@ -1,8 +1,8 @@
 {
   "owner": "csfive",
-  "syncedAt": "2026-12-20T04:39:28Z",
-  "referenceDay": "2026-12-20",
-  "heatStartMs": 1782086400000,
+  "syncedAt": "2026-12-21T05:07:33Z",
+  "referenceDay": "2026-12-21",
+  "heatStartMs": 1782691200000,
   "courses": [
     {
       "repo": "CS50-2D",
@@ -41,8 +41,8 @@
           "label": "Match 3",
           "state": "🚧",
           "topic_url": "https://cs50.harvard.edu/games/weeks/3/",
-          "code": "",
-          "code_url": ""
+          "code": "03-match",
+          "code_url": "https://github.com/csfive/CS50-2D/tree/main/03-match"
         },
         {
           "index": "4",
@@ -390,12 +390,12 @@
     }
   ],
   "latestRepoDay": {
-    "CS50-2D": "2026-12-17",
+    "CS50-2D": "2026-12-21",
     "missing-semester": "2026-12-13",
     "CS50P": "2026-12-18",
     "CS50x": "2026-12-13",
-    "composing-programs-zh": "2026-12-19",
-    "home": "2026-12-19",
+    "composing-programs-zh": "2026-12-21",
+    "home": "2026-12-21",
     "dashboard": "2026-12-20",
     "workflows": "2026-12-16",
     "books": "2026-12-18",
@@ -404,10 +404,10 @@
   "totalDone": 26,
   "totalLessons": 40,
   "completionPct": 65,
-  "streak": 8,
+  "streak": 9,
   "bestStreak": 11,
-  "windowCourse": 72,
-  "windowProject": 371,
+  "windowCourse": 76,
+  "windowProject": 416,
   "days": {
     "2026-06-29": 1,
     "2026-07-06": 1,
@@ -461,7 +461,8 @@
     "2026-12-17": 3,
     "2026-12-18": 10,
     "2026-12-19": 7,
-    "2026-12-20": 1
+    "2026-12-20": 21,
+    "2026-12-21": 29
   },
   "courseDays": {
     "2026-11-23": 2,
@@ -476,13 +477,17 @@
     "2026-12-13": 2,
     "2026-12-15": 10,
     "2026-12-17": 2,
-    "2026-12-18": 1
+    "2026-12-18": 1,
+    "2026-12-20": 2,
+    "2026-12-21": 2
   },
   "repoDays": {
     "CS50-2D": {
       "2026-12-08": 1,
       "2026-12-15": 10,
-      "2026-12-17": 2
+      "2026-12-17": 2,
+      "2026-12-20": 2,
+      "2026-12-21": 2
     },
     "missing-semester": {
       "2026-12-08": 1,
@@ -507,7 +512,7 @@
     }
   },
   "repoWindowCounts": {
-    "CS50-2D": 13,
+    "CS50-2D": 17,
     "missing-semester": 2,
     "CS50P": 13,
     "CS50x": 44
