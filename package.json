@@ -9,22 +9,22 @@
     "sync": "python3 scripts/sync_data.py"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "clsx": "^2.1.1",
-    "kubai-icons-react": "^0.28.0",
+    "kubai-icons-react": "^0.33.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^2.1.1",
+    "@cloudflare/vite-plugin": "^2.2.3",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
-    "cf": "^1.1.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "cf": "^1.4.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.4"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
   }
 }
